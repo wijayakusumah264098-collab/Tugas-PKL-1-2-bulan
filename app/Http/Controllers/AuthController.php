@@ -62,6 +62,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', 'string', 'in:CS,SUPERVISOR'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -69,13 +70,13 @@ class AuthController extends Controller
             'name' => $request->name,
             'username' => $request->username,
             'email' => $request->email,
-            'role' => 'SUPER ADMINISTRATOR', // Default role so they have full access
+            'role' => $request->role,
             'password' => Hash::make($request->password),
         ]);
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Akun administrator baru berhasil didaftarkan.');
+        return redirect()->route('dashboard')->with('success', "Akun {$user->role} baru ({$user->name}) berhasil didaftarkan.");
     }
 
     /**

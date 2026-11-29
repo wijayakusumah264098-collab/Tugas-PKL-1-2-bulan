@@ -20,7 +20,7 @@
         <!-- Sidebar -->
         <aside class="app-sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <img src="https://logodownload.org/wp-content/uploads/2016/09/banco-do-brasil-logo-1.png" alt="Brimen Logo" class="brand-logo" onerror="this.src='https://placehold.co/80x80/00529c/ffffff?text=B'">
+                <img src="{{ asset('images/bri-logo.png') }}" alt="Bank BRI - BRIMEN Logo" class="brand-logo" onerror="this.src='{{ asset('images/bri-logo.svg') }}'">
                 <div class="brand-info">
                     <h3>BRIMEN</h3>
                     <span>Financial Management</span>
@@ -33,31 +33,46 @@
                         <i data-lucide="layout-dashboard"></i> Dashboard
                     </a>
                 </li>
-                <li class="menu-item {{ Route::is('debtors.index') ? 'active' : '' }}">
-                    <a href="{{ route('debtors.index') }}">
-                        <i data-lucide="users"></i> Debtors
-                    </a>
-                </li>
-                <li class="menu-item {{ Route::is('reports') ? 'active' : '' }}">
-                    <a href="{{ route('reports') }}">
-                        <i data-lucide="bar-chart-3"></i> Collateral
-                    </a>
-                </li>
-                <li class="menu-item {{ Route::is('reports') ? 'active' : '' }}">
-                    <a href="{{ route('reports') }}">
-                        <i data-lucide="file-text"></i> Reports
-                    </a>
-                </li>
-                <li class="menu-item {{ Route::is('settings') ? 'active' : '' }}">
-                    <a href="{{ route('settings') }}">
-                        <i data-lucide="settings"></i> Settings
-                    </a>
-                </li>
+
+                @if (Auth::user()->isSupervisor())
+                    <li class="menu-item {{ Route::is('debtors.index') && request('status_dokumen') == 'MENUNGGU VERIFIKASI' ? 'active' : '' }}">
+                        <a href="{{ route('debtors.index', ['status_dokumen' => 'MENUNGGU VERIFIKASI']) }}">
+                            <i data-lucide="shield-alert" style="color: #FFA048;"></i> Verifikasi Dokumen
+                        </a>
+                    </li>
+                    <li class="menu-item {{ Route::is('debtors.index') && !request('status_dokumen') ? 'active' : '' }}">
+                        <a href="{{ route('debtors.index') }}">
+                            <i data-lucide="users"></i> Data Nasabah
+                        </a>
+                    </li>
+                    <li class="menu-item {{ Route::is('reports') ? 'active' : '' }}">
+                        <a href="{{ route('reports') }}">
+                            <i data-lucide="file-text"></i> Laporan Agunan
+                        </a>
+                    </li>
+                    <li class="menu-item {{ Route::is('settings') ? 'active' : '' }}">
+                        <a href="{{ route('settings') }}">
+                            <i data-lucide="settings"></i> Pengaturan
+                        </a>
+                    </li>
+                @else
+                    <!-- Menu CS (Customer Service) -->
+                    <li class="menu-item {{ Route::is('debtors.index') ? 'active' : '' }}">
+                        <a href="{{ route('debtors.index') }}">
+                            <i data-lucide="users"></i> Data Nasabah & Status
+                        </a>
+                    </li>
+                    <li class="menu-item {{ Route::is('files.create') ? 'active' : '' }}">
+                        <a href="{{ route('files.create') }}">
+                            <i data-lucide="file-plus"></i> Input Nasabah & Dokumen
+                        </a>
+                    </li>
+                @endif
             </ul>
             
             <div class="sidebar-actions">
                 <a href="{{ route('files.create') }}" class="btn-new-entry">
-                    <i data-lucide="plus-circle"></i> New Entry
+                    <i data-lucide="plus-circle"></i> Input Nasabah Baru
                 </a>
             </div>
             
@@ -110,7 +125,13 @@
                             <h4>{{ Auth::user()->name }}</h4>
                             <span>{{ Auth::user()->role }}</span>
                         </div>
-                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150" alt="Avatar" class="profile-avatar" onerror="this.src='https://placehold.co/150/00529c/ffffff?text=Admin'">
+                        @if (Auth::user()->profile_photo && \Illuminate\Support\Facades\Storage::disk('public')->exists(Auth::user()->profile_photo))
+                            <img src="{{ asset('storage/' . Auth::user()->profile_photo) }}" alt="Avatar" class="profile-avatar" style="object-fit: cover;">
+                        @else
+                            <div class="profile-avatar-default" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; border: 2px solid var(--primary-light); flex-shrink: 0;" title="{{ Auth::user()->name }}">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </header>

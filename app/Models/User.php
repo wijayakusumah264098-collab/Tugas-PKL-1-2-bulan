@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'username', 'email', 'role', 'password'])]
+#[Fillable(['name', 'username', 'email', 'role', 'password', 'profile_photo'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,5 +28,21 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Check if user is CS (Customer Service).
+     */
+    public function isCS(): bool
+    {
+        return strtoupper($this->role) === 'CS';
+    }
+
+    /**
+     * Check if user is SUPERVISOR (or administrator).
+     */
+    public function isSupervisor(): bool
+    {
+        return in_array(strtoupper($this->role), ['SUPERVISOR', 'SUPER ADMINISTRATOR']);
     }
 }

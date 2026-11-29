@@ -22,8 +22,12 @@ Route::middleware(['auth'])->group(function () {
 
     // Debtor Management
     Route::get('/debtors', [DebtorController::class, 'index'])->name('debtors.index');
+    Route::post('/debtors/{id}/update', [DebtorController::class, 'update'])->name('debtors.update');
     Route::post('/debtors/{id}/delete', [DebtorController::class, 'destroy'])->name('debtors.destroy');
     Route::get('/debtors/export', [DebtorController::class, 'export'])->name('debtors.export');
+    Route::post('/debtors/{id}/approve', [DebtorController::class, 'approve'])->name('debtors.approve');
+    Route::post('/debtors/{id}/reject', [DebtorController::class, 'reject'])->name('debtors.reject');
+    Route::post('/debtors/{id}/resubmit', [DebtorController::class, 'resubmit'])->name('debtors.resubmit');
 
     // File Management
     Route::get('/files/create', [FileController::class, 'create'])->name('files.create');
@@ -36,5 +40,4 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
     Route::post('/settings/profile', [SettingController::class, 'updateProfile'])->name('settings.profile');
     Route::post('/settings/system', [SettingController::class, 'updateSystem'])->name('settings.system');
-    Route::post('/settings/locations', [SettingController::class, 'updateLocations'])->name('settings.locations');
 });

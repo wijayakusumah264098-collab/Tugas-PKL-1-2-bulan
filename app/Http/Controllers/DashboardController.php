@@ -21,6 +21,11 @@ class DashboardController extends Controller
         $completedFiles = FileEntry::where('is_verified', true)->count();
         $incompleteFiles = FileEntry::where('is_verified', false)->count();
 
+        // Dokumen Verification Stats
+        $menungguVerifikasiCount = Debtor::where('status_dokumen', 'MENUNGGU VERIFIKASI')->count();
+        $sudahVerifikasiCount = Debtor::where('status_dokumen', 'SUDAH VERIFIKASI')->count();
+        $ditolakCount = Debtor::where('status_dokumen', 'DITOLAK')->count();
+
         // Calculate Completion Rate
         $completionRate = $totalFiles > 0 ? round(($completedFiles / $totalFiles) * 100, 1) : 0;
 
@@ -49,6 +54,9 @@ class DashboardController extends Controller
             'completedFiles',
             'incompleteFiles',
             'completionRate',
+            'menungguVerifikasiCount',
+            'sudahVerifikasiCount',
+            'ditolakCount',
             'recentFiles',
             'activityLogs',
             'search'

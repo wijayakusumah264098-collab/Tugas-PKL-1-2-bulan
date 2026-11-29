@@ -5,8 +5,8 @@
 @section('content')
 <div class="dashboard-container animate-fade-in">
     <!-- Metrics Grid -->
-    <div class="metrics-grid">
-        <!-- Card 1: Total Berkas -->
+    <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <!-- Card 1: Total Nasabah/Berkas -->
         <div class="metric-card">
             <div class="metric-details">
                 <span>Total Berkas</span>
@@ -20,33 +20,53 @@
             </div>
         </div>
 
-        <!-- Card 2: Berkas Selesai -->
-        <div class="metric-card">
-            <div class="metric-details">
-                <span>Terverifikasi</span>
-                <h3>{{ $completedFiles }}</h3>
-                <div class="metric-trend trend-up">
-                    <i data-lucide="arrow-up-right"></i> {{ $completionRate }}% Rate
+        <!-- Card 2: Menunggu Verifikasi Dokumen -->
+        <a href="{{ route('debtors.index', ['status_dokumen' => 'MENUNGGU VERIFIKASI']) }}" style="text-decoration: none; color: inherit;">
+            <div class="metric-card" style="border: 1.5px solid #FCD34D;">
+                <div class="metric-details">
+                    <span style="color: #92400E; font-weight: 700;">Menunggu Verifikasi</span>
+                    <h3 style="color: #D97706;">{{ $menungguVerifikasiCount }}</h3>
+                    <div class="metric-trend" style="color: #D97706;">
+                        <i data-lucide="clock"></i> Perlu ditindak Supervisor
+                    </div>
+                </div>
+                <div class="metric-icon-box icon-yellow">
+                    <i data-lucide="alert-circle"></i>
                 </div>
             </div>
-            <div class="metric-icon-box icon-green">
-                <i data-lucide="check-circle"></i>
-            </div>
-        </div>
+        </a>
 
-        <!-- Card 3: Berkas Menunggu -->
-        <div class="metric-card">
-            <div class="metric-details">
-                <span>Menunggu Verifikasi</span>
-                <h3>{{ $incompleteFiles }}</h3>
-                <div class="metric-trend trend-down">
-                    <i data-lucide="clock"></i> Perlu ditindak
+        <!-- Card 3: Sudah Verifikasi -->
+        <a href="{{ route('debtors.index', ['status_dokumen' => 'SUDAH VERIFIKASI']) }}" style="text-decoration: none; color: inherit;">
+            <div class="metric-card" style="border: 1.5px solid #86EFAC;">
+                <div class="metric-details">
+                    <span style="color: #166534; font-weight: 700;">Sudah Verifikasi</span>
+                    <h3 style="color: #16A34A;">{{ $sudahVerifikasiCount }}</h3>
+                    <div class="metric-trend trend-up">
+                        <i data-lucide="check-circle-2"></i> Dokumen Terverifikasi
+                    </div>
+                </div>
+                <div class="metric-icon-box icon-green">
+                    <i data-lucide="shield-check"></i>
                 </div>
             </div>
-            <div class="metric-icon-box icon-yellow">
-                <i data-lucide="alert-circle"></i>
+        </a>
+
+        <!-- Card 4: Ditolak Supervisor -->
+        <a href="{{ route('debtors.index', ['status_dokumen' => 'DITOLAK']) }}" style="text-decoration: none; color: inherit;">
+            <div class="metric-card" style="border: 1.5px solid #FCA5A5;">
+                <div class="metric-details">
+                    <span style="color: #991B1B; font-weight: 700;">Ditolak Supervisor</span>
+                    <h3 style="color: #DC2626;">{{ $ditolakCount }}</h3>
+                    <div class="metric-trend trend-down">
+                        <i data-lucide="x-circle"></i> Perlu perbaikan CS
+                    </div>
+                </div>
+                <div class="metric-icon-box icon-red">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
 
     <!-- Smart Search Banner -->
@@ -84,7 +104,7 @@
                                 <th>ID Berkas</th>
                                 <th>Nama Debitur</th>
                                 <th>No. Rekening</th>
-                                <th>Tipe Produk</th>
+                                <th>Jenis Pinjaman</th>
                                 <th>Letak Fisik</th>
                                 <th>Status</th>
                             </tr>

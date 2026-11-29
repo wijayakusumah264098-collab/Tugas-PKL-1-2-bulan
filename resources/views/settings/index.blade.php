@@ -8,7 +8,7 @@
     <div class="page-header">
         <div class="page-title-area">
             <h2>Pengaturan Sistem</h2>
-            <p>Kelola profil admin, konfigurasi variabel aplikasi, dan pilihan letak berkas arsip.</p>
+            <p>Kelola profil admin, foto profil, dan konfigurasi variabel aplikasi.</p>
         </div>
     </div>
 
@@ -24,9 +24,6 @@
                 <button class="settings-tab-btn" id="tab-system-btn" onclick="switchTab('system')">
                     <i data-lucide="sliders"></i> Pengaturan Aplikasi
                 </button>
-                <button class="settings-tab-btn" id="tab-locations-btn" onclick="switchTab('locations')">
-                    <i data-lucide="archive"></i> Pilihan Letak Berkas
-                </button>
             </div>
         </div>
 
@@ -39,9 +36,38 @@
                     <h3><i data-lucide="user" style="color: var(--primary);"></i> Profil Administrator</h3>
                 </div>
                 <div class="panel-body">
-                    <form action="{{ route('settings.profile') }}" method="POST" style="display: flex; flex-direction: column; gap: 20px; max-width: 600px;">
+                    <form action="{{ route('settings.profile') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 20px; max-width: 600px;">
                         @csrf
                         
+                        <!-- Foto Profil Section -->
+                        <div class="form-group">
+                            <label class="form-label" style="font-weight: 600; display: block; margin-bottom: 8px;">Foto Profil</label>
+                            <div style="display: flex; align-items: center; gap: 20px;">
+                                <div style="position: relative;">
+                                    @if ($user->profile_photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->profile_photo))
+                                        <img src="{{ asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}" id="photo-preview" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-light); box-shadow: var(--shadow-sm);">
+                                    @else
+                                        <div id="initials-avatar" style="width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 2rem; border: 3px solid var(--primary-light); box-shadow: var(--shadow-sm);">
+                                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                                        </div>
+                                        <img src="" alt="Preview" id="photo-preview" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-light); box-shadow: var(--shadow-sm); display: none;">
+                                    @endif
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+                                    <input type="file" name="profile_photo" id="profile_photo_input" accept="image/*" class="search-input" style="width: 100%; background: #fff; font-size: 0.85rem; padding: 8px;" onchange="previewImage(this)">
+                                    <span style="font-size: 0.75rem; color: var(--text-light);">Format: JPG, PNG, GIF, WEBP (Maks. 2MB). Jika belum diisi, foto akan menggunakan avatar default.</span>
+                                    
+                                    @if ($user->profile_photo)
+                                        <label style="font-size: 0.8rem; color: var(--danger); display: flex; align-items: center; gap: 6px; cursor: pointer; margin-top: 4px;">
+                                            <input type="checkbox" name="remove_photo" value="1"> Hapus foto profil saat ini (kembali ke default)
+                                        </label>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 4px 0;">
+
                         <div class="form-group">
                             <label for="name" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Nama Lengkap</label>
                             <input type="text" name="name" id="name" class="search-input" value="{{ old('name', $user->name) }}" required style="width: 100%; background: #fff;">
@@ -123,42 +149,6 @@
                 </div>
             </div>
 
-            <!-- Tab Panel 3: Pilihan Letak Berkas -->
-            <div class="settings-panel" id="panel-locations" style="display: none;">
-                <div class="panel-header">
-                    <h3><i data-lucide="archive" style="color: var(--primary);"></i> Pengaturan Dropdown Penempatan Arsip</h3>
-                </div>
-                <div class="panel-body">
-                    <form action="{{ route('settings.locations') }}" method="POST" style="display: flex; flex-direction: column; gap: 20px; max-width: 600px;">
-                        @csrf
-                        
-                        <div class="form-group">
-                            <label for="ruang_raw" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Pilihan Ruang (Pisahkan dengan koma)</label>
-                            <input type="text" name="ruang_raw" id="ruang_raw" class="search-input" value="{{ implode(', ', $ruangOptions) }}" required style="width: 100%; background: #fff;">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="lemari_raw" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Pilihan Lemari (Pisahkan dengan koma)</label>
-                            <input type="text" name="lemari_raw" id="lemari_raw" class="search-input" value="{{ implode(', ', $lemariOptions) }}" required style="width: 100%; background: #fff;">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="rak_raw" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Pilihan Rak (Pisahkan dengan koma)</label>
-                            <input type="text" name="rak_raw" id="rak_raw" class="search-input" value="{{ implode(', ', $rakOptions) }}" required style="width: 100%; background: #fff;">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="baris_raw" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Pilihan Baris (Pisahkan dengan koma)</label>
-                            <input type="text" name="baris_raw" id="baris_raw" class="search-input" value="{{ implode(', ', $barisOptions) }}" required style="width: 100%; background: #fff;">
-                        </div>
-
-                        <button type="submit" class="btn btn-primary" style="align-self: flex-start; padding: 12px 24px; font-weight: 600;">
-                            Perbarui Pilihan Letak
-                        </button>
-                    </form>
-                </div>
-            </div>
-
         </div>
     </div>
 </div>
@@ -199,36 +189,41 @@
 @section('scripts')
 <script>
     function switchTab(tabId) {
-        // Tab buttons
         const btnProfile = document.getElementById('tab-profile-btn');
         const btnSystem = document.getElementById('tab-system-btn');
-        const btnLocations = document.getElementById('tab-locations-btn');
 
-        // Tab panels
         const panelProfile = document.getElementById('panel-profile');
         const panelSystem = document.getElementById('panel-system');
-        const panelLocations = document.getElementById('panel-locations');
 
-        // Remove active states
         btnProfile.classList.remove('active');
         btnSystem.classList.remove('active');
-        btnLocations.classList.remove('active');
 
-        // Hide panels
         panelProfile.style.display = 'none';
         panelSystem.style.display = 'none';
-        panelLocations.style.display = 'none';
 
-        // Activate selected tab & panel
         if (tabId === 'profile') {
             btnProfile.classList.add('active');
             panelProfile.style.display = 'block';
         } else if (tabId === 'system') {
             btnSystem.classList.add('active');
             panelSystem.style.display = 'block';
-        } else if (tabId === 'locations') {
-            btnLocations.classList.add('active');
-            panelLocations.style.display = 'block';
+        }
+    }
+
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('photo-preview');
+                const initials = document.getElementById('initials-avatar');
+                
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (initials) {
+                    initials.style.display = 'none';
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
         }
     }
 </script>

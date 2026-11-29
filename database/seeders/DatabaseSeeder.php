@@ -15,6 +15,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(BrimenSeeder::class);
+        if (User::count() === 0) {
+            $this->call([
+                BrimenSeeder::class,
+                UserRoleSeeder::class,
+            ]);
+        }
     }
 }

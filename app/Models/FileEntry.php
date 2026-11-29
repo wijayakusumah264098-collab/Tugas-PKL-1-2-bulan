@@ -31,6 +31,7 @@ class FileEntry extends Model
         'lemari',
         'rak',
         'baris',
+        'box',
         'keterangan_tambahan',
         'is_verified',
         'has_physical_file',

@@ -18,13 +18,100 @@
     </div>
 
     <!-- Main Form -->
-    <form action="{{ route('files.store') }}" method="POST" id="create-file-form">
+    <form action="{{ route('files.store') }}" method="POST" id="create-file-form" enctype="multipart/form-data">
         @csrf
         
         <div class="form-grid" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: start;">
             
             <!-- Left Column: Data Debitur & Agunan -->
             <div style="display: flex; flex-direction: column; gap: 28px;">
+                <!-- Panel 0: 3 Pilihan Wajib CS (NO SPH, Tanggal Pencairan, Tanggal Jatuh Tempo) -->
+                <div class="card-panel" style="border: 2px solid #00529C; box-shadow: 0 4px 12px rgba(0, 82, 156, 0.12); overflow: hidden;">
+                    <div class="panel-header" style="background: linear-gradient(135deg, #00529C 0%, #003366 100%); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="color: #fff; font-size: 1rem; display: flex; align-items: center; gap: 8px; margin: 0;">
+                            <i data-lucide="file-check-2" style="color: #FFA048;"></i> Validasi Akad Pembiayaan (3 Pilihan Wajib CS)
+                        </h3>
+                        <span style="background: #FFA048; color: #fff; font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; letter-spacing: 0.5px;">WAJIB DIKONFIRMASI</span>
+                    </div>
+                    <div class="panel-body" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #FAFDFE;">
+                        
+                        <!-- 1. NO SPH -->
+                        <div class="form-group">
+                            <label for="no_sph" class="form-label" style="font-weight: 700; display: block; margin-bottom: 6px; color: #0F172A;">
+                                1. NO SPH (Bisa Diketik) <span style="color: var(--danger);">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                name="no_sph" 
+                                id="no_sph" 
+                                class="search-input" 
+                                placeholder="Ketik No. SPH (contoh: SPH/BRI/2026/0892)" 
+                                value="{{ old('no_sph') }}" 
+                                required 
+                                style="width: 100%; background: #fff; font-size: 0.95rem; font-weight: 600; color: #00529C; border: 1.5px solid #CBD5E1;"
+                            >
+                        </div>
+
+                        <!-- 2. Tanggal Pencairan & 3. Tanggal Jatuh Tempo -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div class="form-group">
+                                <label for="tanggal_pencairan" class="form-label" style="font-weight: 700; display: block; margin-bottom: 6px; color: #0F172A;">
+                                    2. TANGGAL Pencairan <span style="color: var(--danger);">*</span>
+                                </label>
+                                <input 
+                                    type="date" 
+                                    name="tanggal_pencairan" 
+                                    id="tanggal_pencairan" 
+                                    class="search-input" 
+                                    value="{{ old('tanggal_pencairan') }}" 
+                                    required 
+                                    style="width: 100%; background: #fff; border: 1.5px solid #CBD5E1;"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="tanggal_jatuh_tempo" class="form-label" style="font-weight: 700; display: block; margin-bottom: 6px; color: #0F172A;">
+                                    3. TANGGAL Jatuh Tempo <span style="color: var(--danger);">*</span>
+                                </label>
+                                <input 
+                                    type="date" 
+                                    name="tanggal_jatuh_tempo" 
+                                    id="tanggal_jatuh_tempo" 
+                                    class="search-input" 
+                                    value="{{ old('tanggal_jatuh_tempo') }}" 
+                                    required 
+                                    style="width: 100%; background: #fff; border: 1.5px solid #CBD5E1;"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Box Pesan Validasi Real-time -->
+                        <div id="date-validation-box" style="padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; display: flex; align-items: flex-start; gap: 10px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; transition: all 0.2s;">
+                            <i data-lucide="info" id="date-validation-icon" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;"></i>
+                            <div id="date-validation-message" style="line-height: 1.4;">
+                                Masukkan <strong>NO SPH</strong>, <strong>TANGGAL Pencairan</strong>, dan <strong>TANGGAL Jatuh Tempo</strong>. Tanggal jatuh tempo harus melebihi tanggal pencairan sebelum dapat dikonfirmasi.
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Button & Status -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px dashed #CBD5E1; flex-wrap: wrap; gap: 10px;">
+                            <div id="confirmation-status-indicator" style="font-size: 0.82rem; font-weight: 700; color: #64748B; display: flex; align-items: center; gap: 6px;">
+                                <i data-lucide="clock" id="status-icon" style="width: 16px; height: 16px;"></i> 
+                                <span id="status-text">Status: Belum Dikonfirmasi</span>
+                            </div>
+                            <button 
+                                type="button" 
+                                id="btn-konfirmasi-sph-tanggal" 
+                                class="btn btn-secondary" 
+                                style="font-weight: 700; font-size: 0.85rem; padding: 8px 18px; display: flex; align-items: center; gap: 6px;" 
+                                disabled
+                            >
+                                <i data-lucide="check-check"></i> Konfirmasi SPH & Tanggal
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
                 <!-- Panel 1: Data Debitur -->
                 <div class="card-panel">
                     <div class="panel-header">
@@ -62,13 +149,44 @@
                                 <input type="text" name="cif" id="cif" class="search-input" placeholder="e.g. CIF82719" value="{{ old('cif') }}" required style="width: 100%; background: #fff;">
                             </div>
                         </div>
+
+                        <div class="form-group">
+                            <label for="jenis_pinjaman" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Jenis Pinjaman <span style="color: var(--danger);">*</span></label>
+                            <select name="jenis_pinjaman" id="jenis_pinjaman" class="search-input" required style="width: 100%; background: #fff; padding-left: 12px;">
+                                <option value="">Pilih Jenis Pinjaman</option>
+                                <option value="KUR Mikro" {{ old('jenis_pinjaman') == 'KUR Mikro' ? 'selected' : '' }}>KUR Mikro</option>
+                                <option value="Kupedes" {{ old('jenis_pinjaman') == 'Kupedes' ? 'selected' : '' }}>Kupedes</option>
+                                <option value="Kupra" {{ old('jenis_pinjaman') == 'Kupra' ? 'selected' : '' }}>Kupra</option>
+                            </select>
+                        </div>
+
+                        <!-- Sektor Bisnis & Wilayah Kerja (Ketik) -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div class="form-group">
+                                <label for="sektor_bisnis" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Sektor Bisnis</label>
+                                <input type="text" name="sektor_bisnis" id="sektor_bisnis" class="search-input" placeholder="Ketik sektor bisnis (e.g. Perdagangan)..." value="{{ old('sektor_bisnis') }}" style="width: 100%; background: #fff;">
+                            </div>
+                            <div class="form-group">
+                                <label for="lokasi_wilayah" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Wilayah Kerja</label>
+                                <input type="text" name="lokasi_wilayah" id="lokasi_wilayah" class="search-input" placeholder="Ketik wilayah kerja (e.g. Jakarta Selatan)..." value="{{ old('lokasi_wilayah') }}" style="width: 100%; background: #fff;">
+                            </div>
+                        </div>
+
+                        <!-- Total Plafon Kredit dengan Format Rp -->
+                        <div class="form-group">
+                            <label for="total_plafon" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Total Plafon Kredit (Rp)</label>
+                            <input type="text" name="total_plafon" id="total_plafon" class="search-input" placeholder="e.g. 750000000" value="{{ old('total_plafon') }}" style="width: 100%; background: #fff;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+                                Format Nominal: <span id="plafon-formatted-preview" style="font-weight: 600; color: var(--primary);">Rp 0</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Panel 2: Data Agunan -->
+                <!-- Panel 2: Data Agunan & Foto -->
                 <div class="card-panel">
                     <div class="panel-header">
-                        <h3><i data-lucide="shield" style="color: var(--primary);"></i> Spesifikasi Agunan</h3>
+                        <h3><i data-lucide="shield" style="color: var(--primary);"></i> Spesifikasi Agunan & Lampiran</h3>
                     </div>
                     <div class="panel-body" style="display: flex; flex-direction: column; gap: 16px;">
                         <div class="form-group">
@@ -95,9 +213,33 @@
                             </div>
                         </div>
 
+                        <!-- Foto Penerimaan Agunan -->
                         <div class="form-group">
-                            <label for="keterangan_tambahan" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Keterangan Tambahan / Catatan Fisik</label>
-                            <textarea name="keterangan_tambahan" id="keterangan_tambahan" class="search-input" rows="3" placeholder="Tambahkan rincian letak spesifik atau kondisi berkas jika ada..." style="width: 100%; background: #fff; height: auto; padding: 12px;">{{ old('keterangan_tambahan') }}</textarea>
+                            <label for="foto_penerimaan_agunan" class="form-label" style="font-weight: 700; display: block; margin-bottom: 6px; color: #0F172A;">
+                                Foto Penerimaan Agunan <span style="color: var(--danger);">*</span>
+                            </label>
+                            <input 
+                                type="file" 
+                                name="foto_penerimaan_agunan" 
+                                id="foto_penerimaan_agunan" 
+                                class="search-input" 
+                                accept="image/*" 
+                                required
+                                style="width: 100%; background: #fff; padding: 8px; border: 1.5px solid #CBD5E1;"
+                                onchange="previewAgunanPhoto(this)"
+                            >
+                            <div id="agunan-photo-preview-wrap" style="display: none; margin-top: 10px; padding: 12px; background: #F8FAFC; border: 1.5px dashed #00529C; border-radius: 8px; text-align: center;">
+                                <img id="agunan-photo-preview-img" src="" alt="Pratinjau Foto Agunan" style="max-height: 180px; max-width: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <div style="font-size: 0.78rem; color: #00529C; font-weight: 700; margin-top: 6px;">
+                                    Foto Penerimaan Agunan Terpilih (Akan diverifikasi oleh Supervisor)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Keterangan -->
+                        <div class="form-group">
+                            <label for="keterangan" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Keterangan / Catatan Fisik</label>
+                            <textarea name="keterangan" id="keterangan" class="search-input" rows="3" placeholder="Tambahkan rincian letak spesifik atau kondisi berkas jika ada..." style="width: 100%; background: #fff; height: auto; padding: 12px;">{{ old('keterangan') }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -120,17 +262,16 @@
                                     <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Ruang</label>
                                     <select id="letak_ruang" class="search-input" style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
                                         <option value="">Pilih</option>
-                                        @foreach ($ruangOptions as $opt)
-                                            <option value="{{ $opt }}">{{ $opt }}</option>
-                                        @endforeach
+                                        <option value="Ruang 1 (Aktif)">Ruang 1 (Aktif)</option>
+                                        <option value="Ruang 2 (DH)">Ruang 2 (DH)</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Lemari</label>
                                     <select id="letak_lemari" class="search-input" style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
                                         <option value="">Pilih</option>
-                                        @foreach ($lemariOptions as $opt)
-                                            <option value="{{ $opt }}">{{ $opt }}</option>
+                                        @foreach(range('A', 'Z') as $char)
+                                            <option value="{{ $char }}">Lemari {{ $char }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -140,18 +281,16 @@
                                     <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Rak</label>
                                     <select id="letak_rak" class="search-input" style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
                                         <option value="">Pilih</option>
-                                        @foreach ($rakOptions as $opt)
-                                            <option value="{{ $opt }}">{{ $opt }}</option>
-                                        @endforeach
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Baris</label>
                                     <select id="letak_baris" class="search-input" style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
-                                        <option value="">Pilih</option>
-                                        @foreach ($barisOptions as $opt)
-                                            <option value="{{ $opt }}">{{ $opt }}</option>
-                                        @endforeach
+                                        <option value="">Pilih Ruang Dahulu</option>
                                     </select>
                                 </div>
                             </div>
@@ -171,75 +310,59 @@
                                     <label for="ruang" style="font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);">Ruang <span style="color: var(--danger);">*</span></label>
                                     <select name="ruang" id="kode_ruang" class="search-input" required style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
                                         <option value="">Pilih</option>
-                                        @foreach ($ruangOptions as $opt)
-                                            <option value="{{ $opt }}" {{ old('ruang') == $opt ? 'selected' : '' }}>{{ $opt }}</option>
-                                        @endforeach
+                                        <option value="Ruang 1 (Aktif)" {{ old('ruang') == 'Ruang 1 (Aktif)' ? 'selected' : '' }}>Ruang 1 (Aktif)</option>
+                                        <option value="Ruang 2 (DH)" {{ old('ruang') == 'Ruang 2 (DH)' ? 'selected' : '' }}>Ruang 2 (DH)</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label for="lemari" style="font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);">Lemari <span style="color: var(--danger);">*</span></label>
                                     <select name="lemari" id="kode_lemari" class="search-input" required style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
                                         <option value="">Pilih</option>
-                                        @foreach ($lemariOptions as $opt)
-                                            <option value="{{ $opt }}" {{ old('lemari') == $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                        @foreach(range('A', 'Z') as $char)
+                                            <option value="{{ $char }}" {{ old('lemari') == $char ? 'selected' : '' }}>Lemari {{ $char }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
                             
-                            <!-- Box & Rak -->
-                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-                                <div style="grid-column: span 2;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
                                     <label for="rak" style="font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);">Rak <span style="color: var(--danger);">*</span></label>
                                     <select name="rak" id="kode_rak" class="search-input" required style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
                                         <option value="">Pilih</option>
-                                        @foreach ($rakOptions as $opt)
-                                            <option value="{{ $opt }}" {{ old('rak') == $opt ? 'selected' : '' }}>{{ $opt }}</option>
-                                        @endforeach
+                                        <option value="1" {{ old('rak') == '1' ? 'selected' : '' }}>1</option>
+                                        <option value="2" {{ old('rak') == '2' ? 'selected' : '' }}>2</option>
+                                        <option value="3" {{ old('rak') == '3' ? 'selected' : '' }}>3</option>
+                                        <option value="4" {{ old('rak') == '4' ? 'selected' : '' }}>4</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label style="font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);">Box</label>
-                                    <input type="text" class="search-input" placeholder="Box 1" readonly value="Box A" style="width: 100%; font-size: 0.85rem; padding: 8px; background: #E2E8F0; text-align: center; font-weight: 600;">
+                                    <label for="baris" style="font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);">Baris <span style="color: var(--danger);">*</span></label>
+                                    <select name="baris" id="kode_baris" class="search-input" required style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
+                                        <option value="">Pilih Ruang Dahulu</option>
+                                    </select>
                                 </div>
-                            </div>
-
-                            <div>
-                                <label for="baris" style="font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);">Baris <span style="color: var(--danger);">*</span></label>
-                                <select name="baris" id="kode_baris" class="search-input" required style="width: 100%; font-size: 0.85rem; padding: 8px; background: #fff;">
-                                    <option value="">Pilih</option>
-                                    @foreach ($barisOptions as $opt)
-                                        <option value="{{ $opt }}" {{ old('baris') == $opt ? 'selected' : '' }}>{{ $opt }}</option>
-                                    @endforeach
-                                </select>
                             </div>
                         </div>
 
                     </div>
                 </div>
 
-                <!-- Panel 4: Status Verifikasi & Berkas Fisik -->
+                <!-- Panel 4: Alur Penyerahan & Status Fisik -->
                 <div class="card-panel">
-                    <div class="panel-header">
-                        <h3><i data-lucide="shield-check" style="color: var(--primary);"></i> Status Dokumen</h3>
+                    <div class="panel-header" style="background: #F1F5F9;">
+                        <h3 style="color: #334155; font-size: 0.95rem;"><i data-lucide="shield-check" style="color: var(--primary);"></i> Alur Verifikasi Dokumen</h3>
                     </div>
-                    <div class="panel-body" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="panel-body" style="display: flex; flex-direction: column; gap: 16px;">
                         
-                        <!-- Verifikasi Status -->
-                        <div>
-                            <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 8px;">Status Verifikasi Berkas <span style="color: var(--danger);">*</span></label>
-                            <input type="hidden" name="is_verified" id="is_verified_input" value="0">
-                            
-                            <div class="selector-cards-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                                <div class="selector-card active" id="verified-card-no" onclick="selectVerified('0')">
-                                    <i data-lucide="clock" class="card-icon" style="color: var(--warning);"></i>
-                                    <div class="card-label">Menunggu</div>
-                                </div>
-                                <div class="selector-card" id="verified-card-yes" onclick="selectVerified('1')">
-                                    <i data-lucide="check-circle" class="card-icon" style="color: var(--success);"></i>
-                                    <div class="card-label">Diverifikasi</div>
-                                </div>
+                        <!-- Flow Notice -->
+                        <div style="background: #F0FDF4; border: 1px solid #BBF7D0; padding: 12px; border-radius: 8px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                <i data-lucide="info" style="width: 14px; height: 14px;"></i> Prosedur Penyerahan CS:
                             </div>
+                            <p style="font-size: 0.78rem; color: #15803D; margin: 0; line-height: 1.4;">
+                                Setelah CS klik <strong>"Serahkan Dokumen ke Supervisor"</strong>, data nasabah dan foto agunan akan langsung masuk ke antrean Supervisor untuk diperiksa.
+                            </p>
                         </div>
 
                         <!-- Fisik Status -->
@@ -262,10 +385,21 @@
                     </div>
                 </div>
 
-                <!-- Submit Button -->
-                <button type="submit" class="btn btn-primary" style="padding: 14px; width: 100%; display: flex; justify-content: center; font-weight: 700; font-size: 1rem; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
-                    <i data-lucide="save"></i> Simpan & Daftarkan Berkas
-                </button>
+                <!-- Submit Button Area (Controlled by Confirmation State) -->
+                <div>
+                    <button 
+                        type="submit" 
+                        id="btn-submit-dokumen" 
+                        class="btn btn-primary" 
+                        style="padding: 14px; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; border-radius: var(--radius-md); box-shadow: var(--shadow-md); opacity: 0.5; cursor: not-allowed; transition: all 0.25s;"
+                        disabled
+                    >
+                        <i data-lucide="send"></i> Serahkan Dokumen ke Supervisor
+                    </button>
+                    <div id="submit-lock-notice" style="margin-top: 8px; font-size: 0.8rem; color: #DC2626; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <i data-lucide="lock" style="width: 14px; height: 14px;"></i> Konfirmasi NO SPH & Tanggal terlebih dahulu agar tombol aktif
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -319,6 +453,20 @@
 
 @section('scripts')
 <script>
+    // Preview Photo Function
+    function previewAgunanPhoto(input) {
+        const wrap = document.getElementById('agunan-photo-preview-wrap');
+        const img = document.getElementById('agunan-photo-preview-img');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                wrap.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
     // Functions to toggle custom card selectors
     function selectVerified(val) {
         document.getElementById('is_verified_input').value = val;
@@ -351,7 +499,27 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        // Dropdown synchronization logic (Fisik -> Sistem/Arsip)
+        // Dynamic Plafon Preview Formatting
+        const plafonInput = document.getElementById('total_plafon');
+        const plafonPreview = document.getElementById('plafon-formatted-preview');
+
+        function updatePlafonPreview() {
+            if (!plafonInput || !plafonPreview) return;
+            let val = plafonInput.value.replace(/[^0-9]/g, '');
+            if (val) {
+                let formatted = Number(val).toLocaleString('id-ID');
+                plafonPreview.textContent = 'Rp ' + formatted;
+            } else {
+                plafonPreview.textContent = 'Rp 0';
+            }
+        }
+
+        if (plafonInput) {
+            plafonInput.addEventListener('input', updatePlafonPreview);
+            updatePlafonPreview();
+        }
+
+        // Dropdown synchronization logic & Dynamic Baris
         const lRuang = document.getElementById('letak_ruang');
         const lLemari = document.getElementById('letak_lemari');
         const lRak = document.getElementById('letak_rak');
@@ -362,12 +530,60 @@
         const kRak = document.getElementById('kode_rak');
         const kBaris = document.getElementById('kode_baris');
 
-        // Sync Ruang
+        const oldBarisVal = "{{ old('baris') }}";
+
+        function updateBarisOptions(ruangVal, targetSelect, preservedVal) {
+            const currentVal = preservedVal !== undefined ? preservedVal : targetSelect.value;
+            targetSelect.innerHTML = '';
+            
+            if (!ruangVal) {
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = 'Pilih Ruang Dahulu';
+                targetSelect.appendChild(defaultOpt);
+                return;
+            }
+
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = 'Pilih Baris';
+            targetSelect.appendChild(defaultOpt);
+
+            let max = 0;
+            if (ruangVal.includes('1') || ruangVal.toLowerCase().includes('aktif')) {
+                max = 45;
+            } else if (ruangVal.includes('2') || ruangVal.toLowerCase().includes('dh')) {
+                max = 90;
+            }
+
+            for (let i = 1; i <= max; i++) {
+                const optVal = 'Baris ' + i;
+                const option = document.createElement('option');
+                option.value = optVal;
+                option.textContent = optVal;
+                if (currentVal === optVal || currentVal === String(i)) {
+                    option.selected = true;
+                }
+                targetSelect.appendChild(option);
+            }
+        }
+
+        function handleRuangChange(ruangVal, isFromLetak) {
+            if (isFromLetak) {
+                kRuang.value = ruangVal;
+            } else {
+                lRuang.value = ruangVal;
+            }
+            updateBarisOptions(ruangVal, lBaris);
+            updateBarisOptions(ruangVal, kBaris);
+        }
+
+        // Event Listeners for Ruang
         lRuang.addEventListener('change', function() {
-            kRuang.value = this.value;
+            handleRuangChange(this.value, true);
         });
         kRuang.addEventListener('change', function() {
-            lRuang.value = this.value;
+            handleRuangChange(this.value, false);
         });
 
         // Sync Lemari
@@ -393,6 +609,163 @@
         kBaris.addEventListener('change', function() {
             lBaris.value = this.value;
         });
+
+        // ========================================================
+        // SPH & Tanggal Validation & Confirmation Flow (CS Feature)
+        // ========================================================
+        const inputSph = document.getElementById('no_sph');
+        const inputPencairan = document.getElementById('tanggal_pencairan');
+        const inputJatuhTempo = document.getElementById('tanggal_jatuh_tempo');
+        const validationBox = document.getElementById('date-validation-box');
+        const validationMsg = document.getElementById('date-validation-message');
+        const btnKonfirmasi = document.getElementById('btn-konfirmasi-sph-tanggal');
+        const statusText = document.getElementById('status-text');
+        const statusIndicator = document.getElementById('confirmation-status-indicator');
+        const btnSubmitDokumen = document.getElementById('btn-submit-dokumen');
+        const submitLockNotice = document.getElementById('submit-lock-notice');
+        const createForm = document.getElementById('create-file-form');
+
+        let isSphAndDatesConfirmed = false;
+
+        function resetConfirmation() {
+            isSphAndDatesConfirmed = false;
+            btnSubmitDokumen.disabled = true;
+            btnSubmitDokumen.style.opacity = '0.5';
+            btnSubmitDokumen.style.cursor = 'not-allowed';
+            if (submitLockNotice) {
+                submitLockNotice.style.display = 'flex';
+                submitLockNotice.innerHTML = '<i data-lucide="lock" style="width: 14px; height: 14px;"></i> Konfirmasi NO SPH & Tanggal terlebih dahulu agar tombol aktif';
+            }
+            statusText.textContent = 'Status: Belum Dikonfirmasi';
+            statusIndicator.style.color = '#64748B';
+            btnKonfirmasi.className = 'btn btn-secondary';
+            btnKonfirmasi.disabled = true;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function validateSphAndDates() {
+            resetConfirmation();
+
+            const sphVal = inputSph.value.trim();
+            const pencairanVal = inputPencairan.value;
+            const jatuhTempoVal = inputJatuhTempo.value;
+
+            if (!pencairanVal && !jatuhTempoVal && !sphVal) {
+                validationBox.style.background = '#FFFBEB';
+                validationBox.style.borderColor = '#FDE68A';
+                validationBox.style.color = '#92400E';
+                validationMsg.innerHTML = 'Masukkan <strong>NO SPH</strong>, <strong>TANGGAL Pencairan</strong>, dan <strong>TANGGAL Jatuh Tempo</strong>. Tanggal jatuh tempo harus melebihi tanggal pencairan sebelum dapat dikonfirmasi.';
+                return;
+            }
+
+            if (pencairanVal && jatuhTempoVal) {
+                const datePencairan = new Date(pencairanVal);
+                const dateJatuhTempo = new Date(jatuhTempoVal);
+
+                // ATURAN UTAMA: Tanggal jatuh tempo TIDAK BISA dikonfirmasi jika <= tanggal pencairan!
+                if (dateJatuhTempo <= datePencairan) {
+                    validationBox.style.background = '#FEF2F2';
+                    validationBox.style.borderColor = '#FCA5A5';
+                    validationBox.style.color = '#991B1B';
+                    validationMsg.innerHTML = '<strong>❌ TIDAK DAPAT DIKONFIRMASI:</strong> Tanggal Jatuh Tempo (<strong>' + jatuhTempoVal + '</strong>) tidak boleh kurang dari atau sama dengan Tanggal Pencairan (<strong>' + pencairanVal + '</strong>)! <u>Tanggal Jatuh Tempo harus melebihi Tanggal Pencairan</u>.';
+                    btnKonfirmasi.disabled = true;
+                    return;
+                }
+
+                // If dates are valid, check SPH
+                if (!sphVal) {
+                    validationBox.style.background = '#EFF6FF';
+                    validationBox.style.borderColor = '#BFDBFE';
+                    validationBox.style.color = '#1E40AF';
+                    validationMsg.innerHTML = '<strong>⚠️ Perhatian:</strong> Tanggal jatuh tempo valid (melebihi tanggal pencairan). Silakan isi <strong>NO SPH</strong> untuk dapat melakukan konfirmasi.';
+                    btnKonfirmasi.disabled = true;
+                    return;
+                }
+
+                // Both dates valid and SPH filled -> Ready to confirm!
+                validationBox.style.background = '#ECFDF5';
+                validationBox.style.borderColor = '#A7F3D0';
+                validationBox.style.color = '#065F46';
+                validationMsg.innerHTML = '<strong>✅ Valid:</strong> Tanggal Jatuh Tempo (<strong>' + jatuhTempoVal + '</strong>) melebihi Tanggal Pencairan (<strong>' + pencairanVal + '</strong>) dan No SPH terisi. <strong>Klik tombol "Konfirmasi SPH & Tanggal"</strong> untuk membuka penyerahan dokumen ke Supervisor.';
+                btnKonfirmasi.disabled = false;
+                btnKonfirmasi.className = 'btn btn-primary';
+                btnKonfirmasi.style.background = '#10B981';
+                btnKonfirmasi.style.borderColor = '#059669';
+            } else {
+                validationBox.style.background = '#FFFBEB';
+                validationBox.style.borderColor = '#FDE68A';
+                validationBox.style.color = '#92400E';
+                validationMsg.innerHTML = 'Harap lengkapi kedua tanggal: <strong>Tanggal Pencairan</strong> dan <strong>Tanggal Jatuh Tempo</strong>.';
+                btnKonfirmasi.disabled = true;
+            }
+        }
+
+        // Event listener on inputs
+        if (inputSph) inputSph.addEventListener('input', validateSphAndDates);
+        if (inputPencairan) inputPencairan.addEventListener('change', validateSphAndDates);
+        if (inputJatuhTempo) inputJatuhTempo.addEventListener('change', validateSphAndDates);
+
+        // Click on Konfirmasi SPH & Tanggal
+        if (btnKonfirmasi) {
+            btnKonfirmasi.addEventListener('click', function() {
+                const pencairanVal = inputPencairan.value;
+                const jatuhTempoVal = inputJatuhTempo.value;
+                const sphVal = inputSph.value.trim();
+
+                if (!sphVal || !pencairanVal || !jatuhTempoVal) {
+                    alert('Harap lengkapi NO SPH, Tanggal Pencairan, dan Tanggal Jatuh Tempo terlebih dahulu!');
+                    return;
+                }
+
+                const datePencairan = new Date(pencairanVal);
+                const dateJatuhTempo = new Date(jatuhTempoVal);
+
+                if (dateJatuhTempo <= datePencairan) {
+                    alert('Tanggal Jatuh Tempo tidak bisa dikonfirmasi jika kurang dari atau sama dengan Tanggal Pencairan! Harus melebihi tanggal pencairan.');
+                    return;
+                }
+
+                // Success confirmation
+                isSphAndDatesConfirmed = true;
+                statusText.innerHTML = '<span style="color: #10B981;">✅ Terkonfirmasi: SPH & Tanggal Valid</span>';
+                statusIndicator.style.color = '#10B981';
+                
+                validationBox.style.background = '#ECFDF5';
+                validationBox.style.borderColor = '#10B981';
+                validationBox.style.color = '#065F46';
+                validationMsg.innerHTML = '<strong>✅ TERKONFIRMASI:</strong> Data SPH (' + sphVal + ') dan Periode Kredit telah dikonfirmasi. Tombol <strong>"Serahkan Dokumen ke Supervisor"</strong> sekarang aktif.';
+
+                btnKonfirmasi.innerHTML = '<i data-lucide="check"></i> Terkonfirmasi';
+                btnKonfirmasi.style.background = '#059669';
+                btnKonfirmasi.disabled = true;
+
+                // Unlock Submit button
+                btnSubmitDokumen.disabled = false;
+                btnSubmitDokumen.style.opacity = '1';
+                btnSubmitDokumen.style.cursor = 'pointer';
+                btnSubmitDokumen.style.background = 'linear-gradient(135deg, #00529C 0%, #002B52 100%)';
+                if (submitLockNotice) {
+                    submitLockNotice.style.display = 'none';
+                }
+
+                if (window.lucide) lucide.createIcons();
+            });
+        }
+
+        // Prevent submit if not confirmed
+        if (createForm) {
+            createForm.addEventListener('submit', function(e) {
+                if (!isSphAndDatesConfirmed) {
+                    e.preventDefault();
+                    alert('PERINGATAN: Anda belum melakukan konfirmasi NO SPH dan Tanggal! Harap pastikan Tanggal Jatuh Tempo melebihi Tanggal Pencairan lalu klik "Konfirmasi SPH & Tanggal" terlebih dahulu sebelum menyerahkan dokumen.');
+                    inputSph.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
+            });
+        }
+
+        // Run initial validation check
+        validateSphAndDates();
     });
 </script>
 @endsection

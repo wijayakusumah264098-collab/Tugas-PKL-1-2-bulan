@@ -1,0 +1,876 @@
+/* ==========================================================================
+   BRIMEN - Bank Rakyat Indonesia (BRI) Modern Auth Theme
+   ========================================================================== */
+
+:root {
+    --bri-blue: #00529C;
+    --bri-blue-hover: #00407A;
+    --bri-dark: #002D62;
+    --bri-navy: #001A38;
+    --bri-bright: #0A72CC;
+    --bri-orange: #F37021;
+    --bri-orange-hover: #E05F12;
+    --bri-orange-glow: rgba(243, 112, 33, 0.25);
+    --bri-bg-gradient-start: #001A38;
+    --bri-bg-gradient-mid: #002D62;
+    --bri-bg-gradient-end: #00529C;
+    --bri-card-bg: #FFFFFF;
+    --bri-text-main: #0F172A;
+    --bri-text-muted: #64748B;
+    --bri-text-light: #94A3B8;
+    --bri-border: #E2E8F0;
+    --bri-border-focus: #00529C;
+    --bri-shadow-card: 0 20px 40px -10px rgba(0, 45, 98, 0.2), 0 1px 3px rgba(0, 0, 0, 0.05);
+    --bri-radius: 16px;
+    --bri-radius-sm: 8px;
+    --bri-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset for Auth */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.bri-auth-body {
+    min-height: 100vh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bri-navy);
+    color: var(--bri-text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Background Atmosphere & Decorative Curves */
+.bri-auth-wrapper {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 30px 20px;
+    background: radial-gradient(circle at 10% 20%, rgba(10, 114, 204, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(243, 112, 33, 0.15) 0%, transparent 35%),
+                linear-gradient(135deg, var(--bri-navy) 0%, var(--bri-dark) 50%, #003A70 100%);
+    overflow: hidden;
+}
+
+/* Subtle Animated Background Elements */
+.bri-bg-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.bri-decor-circle-1 {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 82, 156, 0.35) 0%, transparent 70%);
+    top: -150px;
+    left: -150px;
+    filter: blur(40px);
+}
+
+.bri-decor-circle-2 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(243, 112, 33, 0.18) 0%, transparent 70%);
+    bottom: -100px;
+    right: -100px;
+    filter: blur(50px);
+}
+
+.bri-grid-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.6;
+}
+
+/* Main Auth Container */
+.bri-main-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1140px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 20, 50, 0.6), 
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    overflow: hidden;
+    animation: briFadeUp 0.6s ease-out;
+}
+
+@keyframes briFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Left Column: Bank BRI Corporate Showcase
+   -------------------------------------------------------------------------- */
+.bri-hero-panel {
+    padding: 48px;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(160deg, rgba(0, 45, 98, 0.6) 0%, rgba(0, 82, 156, 0.3) 100%);
+}
+
+.bri-hero-panel::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--bri-orange) 0%, #FFA048 50%, var(--bri-bright) 100%);
+}
+
+.bri-hero-header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.bri-official-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #E2E8F0;
+    width: fit-content;
+}
+
+.bri-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #10B981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: briPulse 2s infinite;
+}
+
+@keyframes briPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+.bri-hero-brand {
+    margin-top: 10px;
+}
+
+.bri-hero-logo-box {
+    display: inline-flex;
+    align-items: center;
+    background: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    margin-bottom: 20px;
+}
+
+.bri-hero-logo-img {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+}
+
+.bri-hero-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    color: #FFFFFF;
+    font-family: 'Outfit', 'Inter', sans-serif;
+}
+
+.bri-hero-title span {
+    color: #FF9B42;
+    background: linear-gradient(90deg, #FF9B42 0%, #FFB76D 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.bri-hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #CBD5E1;
+    margin-top: 12px;
+    max-width: 460px;
+}
+
+/* Feature Cards on Left */
+.bri-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 32px 0;
+}
+
+.bri-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: var(--bri-transition);
+}
+
+.bri-feature-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(4px);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.bri-feature-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(243, 112, 33, 0.2) 0%, rgba(0, 82, 156, 0.4) 100%);
+    border: 1px solid rgba(243, 112, 33, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFB066;
+    flex-shrink: 0;
+}
+
+.bri-feature-content h4 {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 2px;
+}
+
+.bri-feature-content p {
+    font-size: 0.78rem;
+    color: #94A3B8;
+    line-height: 1.4;
+}
+
+/* Helpdesk & Hotline Badge on Left Footer */
+.bri-hero-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    color: #94A3B8;
+}
+
+.bri-support-hotline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bri-support-hotline strong {
+    color: #FFFFFF;
+}
+
+.bri-tagline-badge {
+    font-style: italic;
+    font-size: 0.78rem;
+    color: #E2E8F0;
+}
+
+/* --------------------------------------------------------------------------
+   Right Column: Modern Card Login
+   -------------------------------------------------------------------------- */
+.bri-form-panel {
+    background: #FFFFFF;
+    padding: 44px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+}
+
+/* Card Header */
+.bri-card-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.bri-card-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #EBF3FB;
+    color: var(--bri-blue);
+    border: 1px solid #D0E3F7;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 10px rgba(0, 82, 156, 0.08);
+}
+
+.bri-card-header h2 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--bri-text-main);
+    letter-spacing: -0.3px;
+    font-family: 'Outfit', sans-serif;
+}
+
+.bri-card-header p {
+    font-size: 0.86rem;
+    color: var(--bri-text-muted);
+    margin-top: 4px;
+}
+
+/* Alert Styling */
+.bri-alert-error {
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    border-left: 4px solid #EF4444;
+    border-radius: var(--bri-radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #991B1B;
+    font-size: 0.85rem;
+    animation: briShake 0.4s ease-in-out;
+}
+
+@keyframes briShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+}
+
+.bri-alert-error i {
+    flex-shrink: 0;
+    color: #EF4444;
+}
+
+/* Form Groups & Inputs */
+.bri-form-group {
+    margin-bottom: 18px;
+}
+
+.bri-input-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.bri-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.bri-input-icon {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: #94A3B8;
+    pointer-events: none;
+    transition: var(--bri-transition);
+}
+
+.bri-input-field {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 42px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    color: var(--bri-text-main);
+    background-color: #F8FAFC;
+    border: 1.5px solid var(--bri-border);
+    border-radius: var(--bri-radius-sm);
+    transition: var(--bri-transition);
+    outline: none;
+}
+
+.bri-input-field::placeholder {
+    color: #94A3B8;
+    font-size: 0.86rem;
+}
+
+.bri-input-field:hover {
+    border-color: #CBD5E1;
+    background-color: #FFFFFF;
+}
+
+.bri-input-field:focus {
+    background-color: #FFFFFF;
+    border-color: var(--bri-blue);
+    box-shadow: 0 0 0 3.5px rgba(0, 82, 156, 0.12);
+}
+
+.bri-input-field:focus + .bri-input-icon,
+.bri-input-wrap:focus-within .bri-input-icon {
+    color: var(--bri-blue);
+}
+
+/* Toggle Password Button */
+.bri-btn-toggle-eye {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 6px;
+    color: #94A3B8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: var(--bri-transition);
+}
+
+.bri-btn-toggle-eye:hover {
+    color: var(--bri-blue);
+    background: #F1F5F9;
+}
+
+/* Form Extras (Remember & Forgot) */
+.bri-form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    font-size: 0.82rem;
+}
+
+.bri-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    cursor: pointer;
+    user-select: none;
+}
+
+.bri-checkbox-input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--bri-blue);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.bri-forgot-link {
+    color: var(--bri-blue);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--bri-transition);
+}
+
+.bri-forgot-link:hover {
+    color: var(--bri-orange);
+    text-decoration: underline;
+}
+
+/* Submit Button with Bank BRI Gradient & Orange Accent */
+.bri-btn-submit {
+    width: 100%;
+    height: 48px;
+    background: linear-gradient(135deg, var(--bri-blue) 0%, var(--bri-dark) 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--bri-radius-sm);
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 82, 156, 0.35);
+    position: relative;
+    overflow: hidden;
+    transition: var(--bri-transition);
+}
+
+.bri-btn-submit::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--bri-orange);
+    transition: height 0.2s ease;
+}
+
+.bri-btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 82, 156, 0.45);
+    background: linear-gradient(135deg, #0A5EAA 0%, var(--bri-blue) 100%);
+}
+
+.bri-btn-submit:hover::after {
+    height: 4px;
+}
+
+.bri-btn-submit:active {
+    transform: translateY(0);
+}
+
+.bri-btn-submit i {
+    transition: transform 0.2s ease;
+}
+
+.bri-btn-submit:hover i {
+    transform: translateX(4px);
+}
+
+/* Secondary Register / Help link */
+.bri-secondary-actions {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 0.83rem;
+    color: var(--bri-text-muted);
+}
+
+.bri-secondary-actions a {
+    color: var(--bri-blue);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--bri-transition);
+}
+
+.bri-secondary-actions a:hover {
+    color: var(--bri-orange);
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   BAGIAN BAWAH TAMPILAN LOGIN: Official Bank BRI Seal & Footer
+   (Requested explicitly by user)
+   -------------------------------------------------------------------------- */
+.bri-bottom-brand-section {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px dashed #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.bri-bottom-header-text {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94A3B8;
+    margin-bottom: 10px;
+}
+
+.bri-bottom-logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid #EDF2F7;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.bri-bottom-logo-img {
+    height: 32px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+}
+
+.bri-bottom-entity-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--bri-blue);
+    letter-spacing: 0.2px;
+    margin-bottom: 4px;
+}
+
+.bri-regulatory-note {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: #64748B;
+    max-width: 380px;
+    margin-bottom: 10px;
+}
+
+.bri-partner-badges {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 2px;
+}
+
+.bri-ojk-badge {
+    height: 22px;
+    width: auto;
+    object-fit: contain;
+    filter: grayscale(20%);
+    opacity: 0.85;
+    transition: var(--bri-transition);
+}
+
+.bri-ojk-badge:hover {
+    filter: grayscale(0%);
+    opacity: 1;
+}
+
+.bri-lps-badge {
+    height: 20px;
+    width: auto;
+    object-fit: contain;
+    opacity: 0.9;
+    transition: var(--bri-transition);
+}
+
+.bri-lps-badge:hover {
+    opacity: 1;
+}
+
+.bri-system-version {
+    font-size: 0.68rem;
+    color: #94A3B8;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bri-system-version .version-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #10B981;
+}
+
+/* --------------------------------------------------------------------------
+   Modal for IT Support & Reset Password
+   -------------------------------------------------------------------------- */
+.bri-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 26, 56, 0.65);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    animation: briModalFade 0.25s ease-out;
+}
+
+.bri-modal-overlay.active {
+    display: flex;
+}
+
+@keyframes briModalFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.bri-modal-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 440px;
+    padding: 28px;
+    box-shadow: 0 25px 50px -12px rgba(0, 20, 50, 0.4);
+    position: relative;
+    border: 1px solid #E2E8F0;
+    animation: briModalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes briModalPop {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.bri-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #F1F5F9;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #64748B;
+    transition: var(--bri-transition);
+}
+
+.bri-modal-close:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+.bri-modal-icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #EBF3FB;
+    color: var(--bri-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.bri-modal-card h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--bri-text-main);
+    margin-bottom: 8px;
+    font-family: 'Outfit', sans-serif;
+}
+
+.bri-modal-card p {
+    font-size: 0.88rem;
+    color: var(--bri-text-muted);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.bri-contact-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.bri-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: #334155;
+}
+
+.bri-contact-item i {
+    color: var(--bri-blue);
+    width: 16px;
+    height: 16px;
+}
+
+.bri-modal-btn {
+    width: 100%;
+    height: 42px;
+    background: var(--bri-blue);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--bri-transition);
+}
+
+.bri-modal-btn:hover {
+    background: var(--bri-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Layout Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+    .bri-main-container {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+
+    .bri-hero-panel {
+        display: none;
+    }
+
+    .bri-form-panel {
+        padding: 36px 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .bri-auth-wrapper {
+        padding: 16px 12px;
+    }
+
+    .bri-form-panel {
+        padding: 30px 20px;
+    }
+
+    .bri-card-header h2 {
+        font-size: 1.35rem;
+    }
+
+    .bri-form-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .bri-bottom-logo-img {
+        height: 28px;
+    }
+}

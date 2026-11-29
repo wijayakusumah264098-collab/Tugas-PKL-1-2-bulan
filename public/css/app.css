@@ -706,6 +706,16 @@ a:hover {
     color: var(--warning-text);
 }
 
+.status-kurang-lancar {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.status-diragukan {
+    background-color: #FFEDD5;
+    color: #C2410C;
+}
+
 .status-macet, .status-audit {
     background-color: var(--danger-bg);
     color: var(--danger-text);

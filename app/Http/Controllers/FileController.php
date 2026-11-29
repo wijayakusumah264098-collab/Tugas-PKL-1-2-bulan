@@ -9,6 +9,8 @@ use App\Models\Collateral;
 use App\Models\FileEntry;
 use App\Models\ActivityLog;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class FileController extends Controller
 {
@@ -17,20 +19,10 @@ class FileController extends Controller
      */
     public function create()
     {
-        // Load configurations from settings
+        // Load office branches from settings
         $branches = json_decode(Setting::get('office_branches', '[]'), true);
-        $ruangOptions = json_decode(Setting::get('ruang_options', '[]'), true);
-        $lemariOptions = json_decode(Setting::get('lemari_options', '[]'), true);
-        $rakOptions = json_decode(Setting::get('rak_options', '[]'), true);
-        $barisOptions = json_decode(Setting::get('baris_options', '[]'), true);
 
-        return view('files.create', compact(
-            'branches',
-            'ruangOptions',
-            'lemariOptions',
-            'rakOptions',
-            'barisOptions'
-        ));
+        return view('files.create', compact('branches'));
     }
 
     /**
@@ -39,12 +31,23 @@ class FileController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            // CS Mandatory Fields: SPH, Dates, Collateral Photo
+            'no_sph' => ['required', 'string', 'max:255'],
+            'tanggal_pencairan' => ['required', 'date'],
+            'tanggal_jatuh_tempo' => ['required', 'date', 'after:tanggal_pencairan'],
+            'foto_penerimaan_agunan' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:10240'],
+
             // Debtor fields
             'periode_pelaporan' => ['required', 'string'],
             'branch_cabang' => ['required', 'string'],
             'nomor_rekening' => ['required', 'string', 'unique:files,nomor_rekening'],
             'nama_debitur' => ['required', 'string'],
             'cif' => ['required', 'string'],
+            'jenis_pinjaman' => ['nullable', 'string'],
+            'total_plafon' => ['nullable', 'string'],
+            'sektor_bisnis' => ['nullable', 'string'],
+            'lokasi_wilayah' => ['nullable', 'string'],
+            'keterangan' => ['nullable', 'string'],
             
             // Collateral fields
             'jenis_agunan' => ['required', 'string'],
@@ -59,38 +62,70 @@ class FileController extends Controller
             'keterangan_tambahan' => ['nullable', 'string'],
             
             // Status fields
-            'is_verified' => ['required', 'string'], // "1" or "0"
-            'has_physical_file' => ['required', 'string'], // "1" or "0"
+            'has_physical_file' => ['nullable', 'string'], // "1" or "0"
+        ], [
+            'tanggal_jatuh_tempo.after' => 'Tanggal Jatuh Tempo tidak bisa dikonfirmasi jika kurang dari atau sama dengan Tanggal Pencairan. Tanggal Jatuh Tempo harus melebihi Tanggal Pencairan.',
         ]);
 
         try {
             DB::beginTransaction();
 
+            // Handle foto penerimaan agunan upload
+            $fotoPath = null;
+            if ($request->hasFile('foto_penerimaan_agunan')) {
+                $fotoPath = $request->file('foto_penerimaan_agunan')->store('agunan_photos', 'public');
+            }
+
+            // Parse total plafon numeric value
+            $rawPlafon = $request->input('total_plafon', '750000000');
+            $cleanPlafon = preg_replace('/[^0-9]/', '', $rawPlafon);
+            $plafonVal = !empty($cleanPlafon) ? (float) $cleanPlafon : 750000000;
+
+            // Sector & Wilayah values
+            $sectorVal = $request->filled('sektor_bisnis') 
+                ? (str_starts_with($request->sektor_bisnis, 'Sektor: ') ? $request->sektor_bisnis : 'Sektor: ' . $request->sektor_bisnis)
+                : 'Sektor: Jasa Umum';
+
+            $wilayahVal = $request->filled('lokasi_wilayah') 
+                ? $request->lokasi_wilayah 
+                : str_replace('Kantor Cabang ', '', $request->branch_cabang);
+
+            $keteranganVal = $request->input('keterangan', $request->input('keterangan_tambahan'));
+
+            $jenisPinjamanVal = $request->input('jenis_pinjaman', 'KUR Mikro');
+
             // 1. Create Debtor
             $debtorId = 'DB-' . rand(10000, 99999);
             $debtor = Debtor::create([
                 'id' => $debtorId,
+                'nomor_rekening' => $request->nomor_rekening,
+                'cif' => $request->cif,
+                'no_sph' => $request->no_sph,
+                'tanggal_pencairan' => $request->tanggal_pencairan,
+                'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo,
+                'jenis_pinjaman' => $jenisPinjamanVal,
                 'name' => $request->nama_debitur,
-                'sector' => 'Sektor: Jasa Umum', // default sector
-                'total_plafon' => 750000000, // default Rp 750 Juta
-                'lokasi_wilayah' => str_replace('Kantor Cabang ', '', $request->branch_cabang),
+                'sector' => $sectorVal,
+                'total_plafon' => $plafonVal,
+                'lokasi_wilayah' => $wilayahVal,
                 'status' => 'LANCAR',
+                'status_dokumen' => 'MENUNGGU VERIFIKASI',
+                'foto_penerimaan_agunan' => $fotoPath,
+                'keterangan' => $keteranganVal,
+                'submitted_by' => Auth::id(),
             ]);
 
             // 2. Create Collateral
             $collateralId = 'AGN-' . date('Y') . '-' . rand(1000, 9999);
-            $isVerifiedVal = $request->is_verified === '1';
-            $statusVerification = $isVerifiedVal ? 'Diverifikasi' : 'Menunggu';
-            
             $collateral = Collateral::create([
                 'id' => $collateralId,
                 'debtor_id' => $debtorId,
                 'jenis' => $request->jenis_agunan,
-                'nilai_taksasi' => 750000000, // default Rp 750 Juta
+                'nilai_taksasi' => $plafonVal,
                 'nomor_agunan' => $request->nomor_agunan,
                 'nama_pemilik' => $request->nama_pemilik_agunan,
-                'status_verifikasi' => $statusVerification,
-                'tanggal_audit' => $isVerifiedVal ? date('Y-m-d') : null,
+                'status_verifikasi' => 'Menunggu',
+                'tanggal_audit' => null,
             ]);
 
             // 3. Create File Entry
@@ -99,7 +134,7 @@ class FileController extends Controller
                 'id' => $fileId,
                 'debtor_id' => $debtorId,
                 'collateral_id' => $collateralId,
-                'tipe_produk' => 'Kredit Retail', // default product type
+                'tipe_produk' => $jenisPinjamanVal,
                 'nomor_rekening' => $request->nomor_rekening,
                 'cif' => $request->cif,
                 'periode_pelaporan' => $request->periode_pelaporan,
@@ -108,20 +143,22 @@ class FileController extends Controller
                 'lemari' => $request->lemari,
                 'rak' => $request->rak,
                 'baris' => $request->baris,
-                'keterangan_tambahan' => $request->keterangan_tambahan,
-                'is_verified' => $isVerifiedVal,
+                'box' => null,
+                'keterangan_tambahan' => $keteranganVal,
+                'is_verified' => false,
                 'has_physical_file' => $request->has_physical_file === '1',
                 'tanggal_masuk' => date('Y-m-d'),
             ]);
 
             // 4. Log the activity
+            $actorName = Auth::user() ? Auth::user()->name : 'CS';
             ActivityLog::create([
-                'description' => "Menambahkan Berkas Baru #{$fileId} - Debitur {$request->nama_debitur}"
+                'description' => "CS {$actorName} menyerahkan berkas & dokumen debitur #{$debtorId} - {$request->nama_debitur} (No SPH: {$request->no_sph}) ke Supervisor"
             ]);
 
             DB::commit();
 
-            return redirect()->route('dashboard')->with('success', 'Berkas baru berhasil ditambahkan.');
+            return redirect()->route('debtors.index')->with('success', 'Dokumen debitur berhasil diserahkan ke Supervisor untuk diverifikasi.');
 
         } catch (\Exception $e) {
             DB::rollBack();

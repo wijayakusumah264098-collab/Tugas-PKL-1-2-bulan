@@ -43,7 +43,7 @@ class BrimenSeeder extends Seeder
 
         // Location settings
         Setting::set('ruang_options', json_encode(['A1', 'A2', 'A3', 'A4']), 'location');
-        Setting::set('lemari_options', json_encode(['L-01', 'L-02', 'L-03', 'L-04']), 'location');
+        Setting::set('lemari_options', json_encode(range('A', 'Z')), 'location');
         Setting::set('rak_options', json_encode(['R-01', 'R-02', 'R-03', 'R-04']), 'location');
         Setting::set('baris_options', json_encode(['B-01', 'B-02', 'B-03', 'B-04']), 'location');
 
@@ -51,6 +51,9 @@ class BrimenSeeder extends Seeder
         $debtors = [
             [
                 'id' => 'DB-98210',
+                'nomor_rekening' => '32019928372',
+                'cif' => 'CIF98210',
+                'jenis_pinjaman' => 'KUR Mikro',
                 'name' => 'PT. Dirgantara Sejahtera',
                 'sector' => 'Sektor: Konstruksi',
                 'total_plafon' => 12500000000, // Rp 12.5 Miliar
@@ -59,6 +62,9 @@ class BrimenSeeder extends Seeder
             ],
             [
                 'id' => 'DB-88123',
+                'nomor_rekening' => '32019928373',
+                'cif' => 'CIF88123',
+                'jenis_pinjaman' => 'Kupedes',
                 'name' => 'CV. Maju Berdikari',
                 'sector' => 'Sektor: Perdagangan',
                 'total_plafon' => 4200000000, // Rp 4.2 Miliar
@@ -67,6 +73,9 @@ class BrimenSeeder extends Seeder
             ],
             [
                 'id' => 'DB-77541',
+                'nomor_rekening' => '32019928374',
+                'cif' => 'CIF77541',
+                'jenis_pinjaman' => 'Kupra',
                 'name' => 'Ahmad Subagyo (Individu)',
                 'sector' => 'Sektor: Properti',
                 'total_plafon' => 2150000000, // Rp 2.15 Miliar
@@ -75,6 +84,9 @@ class BrimenSeeder extends Seeder
             ],
             [
                 'id' => 'DB-66002',
+                'nomor_rekening' => '32019928375',
+                'cif' => 'CIF66002',
+                'jenis_pinjaman' => 'KUR Mikro',
                 'name' => 'Koperasi Simpan Pinjam X',
                 'sector' => 'Sektor: Keuangan',
                 'total_plafon' => 850000000, // Rp 850 Juta
@@ -83,6 +95,9 @@ class BrimenSeeder extends Seeder
             ],
             [
                 'id' => 'DB-55119',
+                'nomor_rekening' => '32019928376',
+                'cif' => 'CIF55119',
+                'jenis_pinjaman' => 'Kupedes',
                 'name' => 'PT. Samudera Biru',
                 'sector' => 'Sektor: Perikanan',
                 'total_plafon' => 8700000000, // Rp 8.7 Miliar
@@ -159,13 +174,13 @@ class BrimenSeeder extends Seeder
                 'id' => 'DR-09221',
                 'debtor_id' => 'DB-98210',
                 'collateral_id' => 'AGN-2023-0801',
-                'tipe_produk' => 'Kredit Usaha Rakyat',
+                'tipe_produk' => 'KUR Mikro',
                 'nomor_rekening' => '32019928372',
                 'cif' => 'CIF98210',
                 'periode_pelaporan' => '2023-10',
                 'branch_cabang' => 'Kantor Cabang Jakarta Selatan',
                 'ruang' => 'A1',
-                'lemari' => 'L-01',
+                'lemari' => 'A',
                 'rak' => 'R-01',
                 'baris' => 'B-01',
                 'keterangan_tambahan' => 'Berkas lengkap dan jaminan terverifikasi sesuai akta.',
@@ -177,13 +192,13 @@ class BrimenSeeder extends Seeder
                 'id' => 'DR-09222',
                 'debtor_id' => 'DB-88123',
                 'collateral_id' => 'AGN-2023-0802',
-                'tipe_produk' => 'KPR Griya',
+                'tipe_produk' => 'Kupedes',
                 'nomor_rekening' => '32019928373',
                 'cif' => 'CIF88123',
                 'periode_pelaporan' => '2023-10',
                 'branch_cabang' => 'Kantor Cabang Surabaya',
                 'ruang' => 'A1',
-                'lemari' => 'L-01',
+                'lemari' => 'B',
                 'rak' => 'R-02',
                 'baris' => 'B-02',
                 'keterangan_tambahan' => 'Sertifikat jaminan BPKB masih dalam verifikasi blokir di Korlantas.',
@@ -195,13 +210,13 @@ class BrimenSeeder extends Seeder
                 'id' => 'DR-09223',
                 'debtor_id' => 'DB-77541',
                 'collateral_id' => 'AGN-2023-0805',
-                'tipe_produk' => 'Pinjaman Modal',
+                'tipe_produk' => 'Kupra',
                 'nomor_rekening' => '32019928374',
                 'cif' => 'CIF77541',
                 'periode_pelaporan' => '2023-10',
                 'branch_cabang' => 'Kantor Cabang Bandung',
                 'ruang' => 'A2',
-                'lemari' => 'L-02',
+                'lemari' => 'C',
                 'rak' => 'R-01',
                 'baris' => 'B-01',
                 'keterangan_tambahan' => 'Fisik sertifikat emas disimpan di Safe Deposit Box (SDB).',
@@ -213,13 +228,13 @@ class BrimenSeeder extends Seeder
                 'id' => 'DR-09224',
                 'debtor_id' => 'DB-66002',
                 'collateral_id' => 'AGN-2023-0890',
-                'tipe_produk' => 'Kredit Investasi',
+                'tipe_produk' => 'KUR Mikro',
                 'nomor_rekening' => '32019928375',
                 'cif' => 'CIF66002',
                 'periode_pelaporan' => '2023-10',
                 'branch_cabang' => 'Kantor Cabang Medan',
                 'ruang' => 'A3',
-                'lemari' => 'L-03',
+                'lemari' => 'D',
                 'rak' => 'R-03',
                 'baris' => 'B-03',
                 'keterangan_tambahan' => 'Kondisi bangunan ruko perlu ditinjau ulang karena sengketa batas lahan.',
@@ -231,13 +246,13 @@ class BrimenSeeder extends Seeder
                 'id' => 'DR-09225',
                 'debtor_id' => 'DB-55119',
                 'collateral_id' => 'AGN-2023-0900',
-                'tipe_produk' => 'Kredit Retail',
+                'tipe_produk' => 'Kupedes',
                 'nomor_rekening' => '32019928376',
                 'cif' => 'CIF55119',
                 'periode_pelaporan' => '2023-10',
                 'branch_cabang' => 'Kantor Cabang Makassar',
                 'ruang' => 'A4',
-                'lemari' => 'L-04',
+                'lemari' => 'E',
                 'rak' => 'R-04',
                 'baris' => 'B-04',
                 'keterangan_tambahan' => 'Dokumen jaminan kapal lengkap dengan Grosse Akta Pendaftaran Kapal.',
@@ -254,7 +269,7 @@ class BrimenSeeder extends Seeder
         // 6. Seed Activity Logs
         $logs = [
             'Update Berkas #DR-09221 - PT. Dirgantara Sejahtera - Dokumen Lengkap',
-            'Debitur Baru Terdaftar - CV. Maju Berdikari - KPR Griya',
+            'Debitur Baru Terdaftar - CV. Maju Berdikari - Kupedes',
             'Download Laporan Bulanan - Exported by Admin',
             'Status Flag: Urgent Koperasi Simpan Pinjam X - Kelengkapan',
             'Sistem Berhasil Diinisialisasi - Database SQLite terhubung'

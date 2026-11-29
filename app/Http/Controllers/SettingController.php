@@ -9,6 +9,8 @@ use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+use Illuminate\Support\Facades\Storage;
+
 class SettingController extends Controller
 {
     /**
@@ -24,22 +26,12 @@ class SettingController extends Controller
         $systemVersion = Setting::get('system_version', 'v2.4.0-STABLE');
         $branches = json_decode(Setting::get('office_branches', '[]'), true);
 
-        // Get location settings
-        $ruangOptions = json_decode(Setting::get('ruang_options', '[]'), true);
-        $lemariOptions = json_decode(Setting::get('lemari_options', '[]'), true);
-        $rakOptions = json_decode(Setting::get('rak_options', '[]'), true);
-        $barisOptions = json_decode(Setting::get('baris_options', '[]'), true);
-
         return view('settings.index', compact(
             'user',
             'appName',
             'systemStatus',
             'systemVersion',
-            'branches',
-            'ruangOptions',
-            'lemariOptions',
-            'rakOptions',
-            'barisOptions'
+            'branches'
         ));
     }
 
@@ -55,6 +47,7 @@ class SettingController extends Controller
             'username' => ['required', 'string', 'max:255', 'unique:users,username,' . $user->id],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
         $user->name = $request->name;
@@ -63,6 +56,21 @@ class SettingController extends Controller
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
+        }
+
+        if ($request->has('remove_photo') && $request->remove_photo == '1') {
+            if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
+            $user->profile_photo = null;
+        } elseif ($request->hasFile('profile_photo')) {
+            // Delete old photo if exists
+            if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
+            // Store new photo
+            $path = $request->file('profile_photo')->store('profile-photos', 'public');
+            $user->profile_photo = $path;
         }
 
         $user->save();
@@ -99,34 +107,5 @@ class SettingController extends Controller
         ]);
 
         return redirect()->route('settings')->with('success', 'Pengaturan sistem berhasil diperbarui.');
-    }
-
-    /**
-     * Update storage location slot options.
-     */
-    public function updateLocations(Request $request)
-    {
-        $request->validate([
-            'ruang_raw' => ['required', 'string'],
-            'lemari_raw' => ['required', 'string'],
-            'rak_raw' => ['required', 'string'],
-            'baris_raw' => ['required', 'string'],
-        ]);
-
-        $ruang = array_filter(array_map('trim', explode(',', $request->ruang_raw)));
-        $lemari = array_filter(array_map('trim', explode(',', $request->lemari_raw)));
-        $rak = array_filter(array_map('trim', explode(',', $request->rak_raw)));
-        $baris = array_filter(array_map('trim', explode(',', $request->baris_raw)));
-
-        Setting::set('ruang_options', json_encode(array_values($ruang)), 'location');
-        Setting::set('lemari_options', json_encode(array_values($lemari)), 'location');
-        Setting::set('rak_options', json_encode(array_values($rak)), 'location');
-        Setting::set('baris_options', json_encode(array_values($baris)), 'location');
-
-        ActivityLog::create([
-            'description' => 'Memperbarui pilihan slots letak berkas (Ruang/Lemari/Rak/Baris)'
-        ]);
-
-        return redirect()->route('settings')->with('success', 'Pilihan letak berkas berhasil diperbarui.');
     }
 }
