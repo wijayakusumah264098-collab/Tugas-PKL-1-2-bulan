@@ -120,23 +120,6 @@
                         </div>
                     @endif
 
-                    <!-- Demo Roles Quick Selector -->
-                    <div style="background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px; padding: 12px; margin-bottom: 20px;">
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #0369A1; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                            <i data-lucide="shield" style="width: 14px; height: 14px;"></i> Akses Sistem (2 Peran):
-                        </div>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                            <button type="button" onclick="fillLogin('cs', 'password')" style="background: #fff; border: 1px solid #93C5FD; border-radius: 8px; padding: 8px; text-align: left; cursor: pointer; transition: all 0.2s;">
-                                <div style="font-size: 0.8rem; font-weight: 700; color: #1D4ED8;">CS (Customer Service)</div>
-                                <div style="font-size: 0.7rem; color: #64748B;">cs / password</div>
-                            </button>
-                            <button type="button" onclick="fillLogin('supervisor', 'password')" style="background: #fff; border: 1px solid #FDBA74; border-radius: 8px; padding: 8px; text-align: left; cursor: pointer; transition: all 0.2s;">
-                                <div style="font-size: 0.8rem; font-weight: 700; color: #C2410C;">SUPERVISOR</div>
-                                <div style="font-size: 0.7rem; color: #64748B;">supervisor / password</div>
-                            </button>
-                        </div>
-                    </div>
-
                     <!-- Login Form -->
                     <form action="{{ url('/login') }}" method="POST" class="bri-form" autocomplete="on">
                         @csrf
@@ -297,12 +280,6 @@
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
-
-            // Quick fill login for CS & SUPERVISOR
-            window.fillLogin = function(u, p) {
-                document.getElementById('username').value = u;
-                document.getElementById('password').value = p;
-            };
 
             // Password Show/Hide Toggle
             const passwordInput = document.getElementById('password');
