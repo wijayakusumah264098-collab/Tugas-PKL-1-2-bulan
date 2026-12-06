@@ -13,24 +13,26 @@ class UserRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Customer Service (CS)
+        // 1. Akun Customer Service (CS) - BRI Unit Karanganyar Subang
         User::updateOrCreate(
             ['username' => 'cs'],
             [
                 'name' => 'Customer Service',
                 'email' => 'cs@brimen.co.id',
                 'role' => 'CS',
+                'unit_kerja' => 'BRI Unit Karanganyar Subang',
                 'password' => Hash::make('password'),
             ]
         );
 
-        // 2. Akun SUPERVISOR
+        // 2. Akun SUPERVISOR - BRI Unit Karanganyar Subang
         User::updateOrCreate(
             ['username' => 'supervisor'],
             [
                 'name' => 'Supervisor Kredit',
                 'email' => 'supervisor@brimen.co.id',
                 'role' => 'SUPERVISOR',
+                'unit_kerja' => 'BRI Unit Karanganyar Subang',
                 'password' => Hash::make('password'),
             ]
         );

@@ -4,6 +4,24 @@
 
 @section('content')
 <div class="dashboard-container animate-fade-in">
+    <!-- Active Work Unit Banner -->
+    <div style="background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%); border: 1px solid #BFDBFE; border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: #00529C; color: #fff; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="building-2" style="width: 18px; height: 18px;"></i>
+            </div>
+            <div>
+                <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0369A1;">Unit / Cabang Kerja Aktif</div>
+                <div style="font-size: 0.98rem; font-weight: 700; color: #0F172A;">
+                    {{ Auth::user()->unit_kerja ?? 'Semua Unit Kerja (Super Administrator)' }}
+                </div>
+            </div>
+        </div>
+        <span style="font-size: 0.78rem; font-weight: 600; color: #1E40AF; background: #DBEAFE; padding: 4px 12px; border-radius: 20px;">
+            Peran: {{ Auth::user()->role }}
+        </span>
+    </div>
+
     <!-- Metrics Grid -->
     <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
         <!-- Card 1: Total Nasabah/Berkas -->
@@ -114,7 +132,7 @@
                                 <tr>
                                     <td style="font-weight: 600; color: var(--primary);">{{ $file->id }}</td>
                                     <td>
-                                        <div style="font-weight: 600;">{{ $file->debtor->name }}</div>
+                                        <div style="font-weight: 600;">{{ $file->debtor?->name ?? 'Debitur Terhapus' }}</div>
                                         <div style="font-size: 0.75rem; color: var(--text-muted);">CIF: {{ $file->cif }}</div>
                                     </td>
                                     <td>{{ $file->nomor_rekening }}</td>

@@ -8,9 +8,11 @@ use App\Models\Debtor;
 use App\Models\Collateral;
 use App\Models\FileEntry;
 use App\Models\ActivityLog;
+use App\Support\WorkUnits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class FileController extends Controller
 {
@@ -19,10 +21,11 @@ class FileController extends Controller
      */
     public function create()
     {
-        // Load office branches from settings
-        $branches = json_decode(Setting::get('office_branches', '[]'), true);
+        $user = Auth::user();
+        $workUnitGroups = WorkUnits::grouped();
+        $userUnit = $user->hasUnitScope() ? $user->unit_kerja : null;
 
-        return view('files.create', compact('branches'));
+        return view('files.create', compact('workUnitGroups', 'userUnit'));
     }
 
     /**
@@ -30,6 +33,9 @@ class FileController extends Controller
      */
     public function store(Request $request)
     {
+        $user = Auth::user();
+        $hasUnitScope = $user && $user->hasUnitScope();
+
         $request->validate([
             // CS Mandatory Fields: SPH, Dates, Collateral Photo
             'no_sph' => ['required', 'string', 'max:255'],
@@ -39,7 +45,9 @@ class FileController extends Controller
 
             // Debtor fields
             'periode_pelaporan' => ['required', 'string'],
-            'branch_cabang' => ['required', 'string'],
+            'branch_cabang' => $hasUnitScope
+                ? ['nullable', 'string']
+                : ['required', 'string', Rule::in(WorkUnits::all())],
             'nomor_rekening' => ['required', 'string', 'unique:files,nomor_rekening'],
             'nama_debitur' => ['required', 'string'],
             'cif' => ['required', 'string'],
@@ -82,13 +90,15 @@ class FileController extends Controller
             $plafonVal = !empty($cleanPlafon) ? (float) $cleanPlafon : 750000000;
 
             // Sector & Wilayah values
+            $unitKerja = $hasUnitScope ? $user->unit_kerja : $request->branch_cabang;
+
             $sectorVal = $request->filled('sektor_bisnis') 
                 ? (str_starts_with($request->sektor_bisnis, 'Sektor: ') ? $request->sektor_bisnis : 'Sektor: ' . $request->sektor_bisnis)
                 : 'Sektor: Jasa Umum';
 
             $wilayahVal = $request->filled('lokasi_wilayah') 
                 ? $request->lokasi_wilayah 
-                : str_replace('Kantor Cabang ', '', $request->branch_cabang);
+                : $unitKerja;
 
             $keteranganVal = $request->input('keterangan', $request->input('keterangan_tambahan'));
 
@@ -108,6 +118,7 @@ class FileController extends Controller
                 'sector' => $sectorVal,
                 'total_plafon' => $plafonVal,
                 'lokasi_wilayah' => $wilayahVal,
+                'unit_kerja' => $unitKerja,
                 'status' => 'LANCAR',
                 'status_dokumen' => 'MENUNGGU VERIFIKASI',
                 'foto_penerimaan_agunan' => $fotoPath,
@@ -138,7 +149,8 @@ class FileController extends Controller
                 'nomor_rekening' => $request->nomor_rekening,
                 'cif' => $request->cif,
                 'periode_pelaporan' => $request->periode_pelaporan,
-                'branch_cabang' => $request->branch_cabang,
+                'branch_cabang' => $unitKerja,
+                'unit_kerja' => $unitKerja,
                 'ruang' => $request->ruang,
                 'lemari' => $request->lemari,
                 'rak' => $request->rak,
@@ -153,7 +165,8 @@ class FileController extends Controller
             // 4. Log the activity
             $actorName = Auth::user() ? Auth::user()->name : 'CS';
             ActivityLog::create([
-                'description' => "CS {$actorName} menyerahkan berkas & dokumen debitur #{$debtorId} - {$request->nama_debitur} (No SPH: {$request->no_sph}) ke Supervisor"
+                'description' => "CS {$actorName} menyerahkan berkas & dokumen debitur #{$debtorId} - {$request->nama_debitur} (No SPH: {$request->no_sph}) ke Supervisor",
+                'unit_kerja' => $unitKerja,
             ]);
 
             DB::commit();

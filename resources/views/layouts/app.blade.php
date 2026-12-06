@@ -123,7 +123,7 @@
                     <div class="user-profile">
                         <div class="profile-info">
                             <h4>{{ Auth::user()->name }}</h4>
-                            <span>{{ Auth::user()->role }}</span>
+                            <span>{{ Auth::user()->role }}@if(Auth::user()->unit_kerja) • {{ Auth::user()->unit_kerja }}@endif</span>
                         </div>
                         @if (Auth::user()->profile_photo && \Illuminate\Support\Facades\Storage::disk('public')->exists(Auth::user()->profile_photo))
                             <img src="{{ asset('storage/' . Auth::user()->profile_photo) }}" alt="Avatar" class="profile-avatar" style="object-fit: cover;">

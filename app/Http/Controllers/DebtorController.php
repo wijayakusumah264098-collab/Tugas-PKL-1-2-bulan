@@ -15,15 +15,16 @@ class DebtorController extends Controller
      */
     public function index(Request $request)
     {
+        $user = Auth::user();
         $search = $request->input('search');
         $status = $request->input('status');
         $statusDokumen = $request->input('status_dokumen');
 
-        // Statistics
-        $totalDebtors = Debtor::count();
+        // Statistics (scoped to user's work unit)
+        $totalDebtors = Debtor::forUser($user)->count();
         
         // Sum total plafon
-        $totalPlafonVal = Debtor::sum('total_plafon');
+        $totalPlafonVal = Debtor::forUser($user)->sum('total_plafon');
         // Format to string (T for Trillion, B for Billion)
         if ($totalPlafonVal >= 1000000000000) {
             $totalPlafon = 'Rp ' . round($totalPlafonVal / 1000000000000, 1) . 'T';
@@ -32,20 +33,20 @@ class DebtorController extends Controller
         }
 
         // Calculate verified collateral ratio
-        $totalCollaterals = \App\Models\Collateral::count();
-        $verifiedCollaterals = \App\Models\Collateral::where('status_verifikasi', 'Diverifikasi')->count();
+        $totalCollaterals = \App\Models\Collateral::forUser($user)->count();
+        $verifiedCollaterals = \App\Models\Collateral::forUser($user)->where('status_verifikasi', 'Diverifikasi')->count();
         $verifiedRatio = $totalCollaterals > 0 ? round(($verifiedCollaterals / $totalCollaterals) * 100, 1) : 0;
 
         // Count non-lancar debtors (tunggakan count)
-        $tunggakanCount = Debtor::whereIn('status', ['PERHATIAN', 'MACET'])->count();
+        $tunggakanCount = Debtor::forUser($user)->whereIn('status', ['PERHATIAN', 'MACET'])->count();
 
         // Count status dokumen verifikasi
-        $menungguVerifikasiCount = Debtor::where('status_dokumen', 'MENUNGGU VERIFIKASI')->count();
-        $sudahVerifikasiCount = Debtor::where('status_dokumen', 'SUDAH VERIFIKASI')->count();
-        $ditolakCount = Debtor::where('status_dokumen', 'DITOLAK')->count();
+        $menungguVerifikasiCount = Debtor::forUser($user)->where('status_dokumen', 'MENUNGGU VERIFIKASI')->count();
+        $sudahVerifikasiCount = Debtor::forUser($user)->where('status_dokumen', 'SUDAH VERIFIKASI')->count();
+        $ditolakCount = Debtor::forUser($user)->where('status_dokumen', 'DITOLAK')->count();
 
         // Query
-        $query = Debtor::with(['collaterals', 'files', 'submitter', 'verifier'])->latest();
+        $query = Debtor::forUser($user)->with(['collaterals', 'files', 'submitter', 'verifier'])->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -96,7 +97,9 @@ class DebtorController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $user = Auth::user();
         $debtor = Debtor::findOrFail($id);
+        abort_unless($debtor->belongsToUserUnit($user), 403, 'Akses ditolak: Anda hanya dapat mengelola data pada unit kerja Anda sendiri.');
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -171,7 +174,8 @@ class DebtorController extends Controller
 
         // Log the activity
         ActivityLog::create([
-            'description' => "Memperbarui Data Debitur {$debtor->name} (Rekening: {$debtor->nomor_rekening})"
+            'description' => "Memperbarui Data Debitur {$debtor->name} (Rekening: {$debtor->nomor_rekening})",
+            'unit_kerja' => $debtor->unit_kerja,
         ]);
 
         return redirect()->route('debtors.index')->with('success', "Data debitur {$debtor->name} berhasil diperbarui.");
@@ -182,13 +186,17 @@ class DebtorController extends Controller
      */
     public function destroy($id)
     {
+        $user = Auth::user();
         $debtor = Debtor::findOrFail($id);
+        abort_unless($debtor->belongsToUserUnit($user), 403, 'Akses ditolak: Anda hanya dapat mengelola data pada unit kerja Anda sendiri.');
         $name = $debtor->name;
+        $unitKerja = $debtor->unit_kerja;
         $debtor->delete();
 
         // Log the activity
         ActivityLog::create([
-            'description' => "Menghapus Debitur {$name} ({$id}) - Dipindahkan ke sampah"
+            'description' => "Menghapus Debitur {$name} ({$id}) - Dipindahkan ke sampah",
+            'unit_kerja' => $unitKerja,
         ]);
 
         return redirect()->route('debtors.index')->with('success', "Debitur {$name} berhasil dihapus (Soft Delete).");
@@ -205,6 +213,7 @@ class DebtorController extends Controller
         }
 
         $debtor = Debtor::findOrFail($id);
+        abort_unless($debtor->belongsToUserUnit($user), 403, 'Akses ditolak: Supervisor hanya dapat memverifikasi dokumen dari unit kerja yang sama.');
         $debtor->status_dokumen = 'SUDAH VERIFIKASI';
         $debtor->verified_by = $user->id;
         $debtor->verified_at = now();
@@ -219,7 +228,8 @@ class DebtorController extends Controller
         $debtor->files()->update(['is_verified' => true]);
 
         ActivityLog::create([
-            'description' => "Supervisor {$user->name} menyetujui verifikasi dokumen debitur {$debtor->name} (SPH: " . ($debtor->no_sph ?? '-') . ")"
+            'description' => "Supervisor {$user->name} menyetujui verifikasi dokumen debitur {$debtor->name} (SPH: " . ($debtor->no_sph ?? '-') . ")",
+            'unit_kerja' => $debtor->unit_kerja,
         ]);
 
         return redirect()->back()->with('success', "Dokumen debitur {$debtor->name} berhasil diterima dan berstatus SUDAH VERIFIKASI.");
@@ -240,6 +250,7 @@ class DebtorController extends Controller
         ]);
 
         $debtor = Debtor::findOrFail($id);
+        abort_unless($debtor->belongsToUserUnit($user), 403, 'Akses ditolak: Supervisor hanya dapat menolak dokumen dari unit kerja yang sama.');
         $debtor->status_dokumen = 'DITOLAK';
         $debtor->catatan_penolakan = $request->catatan_penolakan;
         $debtor->verified_by = $user->id;
@@ -251,7 +262,8 @@ class DebtorController extends Controller
         $debtor->files()->update(['is_verified' => false]);
 
         ActivityLog::create([
-            'description' => "Supervisor {$user->name} menolak dokumen debitur {$debtor->name}. Alasan: {$request->catatan_penolakan}"
+            'description' => "Supervisor {$user->name} menolak dokumen debitur {$debtor->name}. Alasan: {$request->catatan_penolakan}",
+            'unit_kerja' => $debtor->unit_kerja,
         ]);
 
         return redirect()->back()->with('success', "Dokumen debitur {$debtor->name} telah ditolak dan dikembalikan ke CS untuk perbaikan data.");
@@ -265,6 +277,7 @@ class DebtorController extends Controller
         $user = Auth::user();
 
         $debtor = Debtor::findOrFail($id);
+        abort_unless($debtor->belongsToUserUnit($user), 403, 'Akses ditolak: Anda hanya dapat menyerahkan ulang dokumen milik unit kerja Anda sendiri.');
 
         $request->validate([
             'no_sph' => ['required', 'string', 'max:255'],
@@ -317,7 +330,8 @@ class DebtorController extends Controller
         ]);
 
         ActivityLog::create([
-            'description' => "CS {$user->name} menyerahkan ulang dokumen debitur {$debtor->name} (No SPH: {$request->no_sph}) ke Supervisor"
+            'description' => "CS {$user->name} menyerahkan ulang dokumen debitur {$debtor->name} (No SPH: {$request->no_sph}) ke Supervisor",
+            'unit_kerja' => $debtor->unit_kerja,
         ]);
 
         return redirect()->route('debtors.index')->with('success', "Data debitur {$debtor->name} berhasil diperbaiki dan diserahkan kembali ke Supervisor.");
@@ -328,17 +342,19 @@ class DebtorController extends Controller
      */
     public function export(Request $request)
     {
+        $user = Auth::user();
+
         // Simple download simulator
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="data-master-debitur.csv"',
         ];
 
-        $debtors = Debtor::all();
+        $debtors = Debtor::forUser($user)->get();
         
         $callback = function() use ($debtors) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['No Rekening Pinjaman', 'Nama Debitur', 'CIF', 'Sektor', 'Total Plafon', 'Lokasi Wilayah', 'Status']);
+            fputcsv($file, ['No Rekening Pinjaman', 'Nama Debitur', 'CIF', 'Sektor', 'Total Plafon', 'Unit Kerja', 'Lokasi Wilayah', 'Status']);
 
             foreach ($debtors as $debtor) {
                 fputcsv($file, [
@@ -347,6 +363,7 @@ class DebtorController extends Controller
                     $debtor->cif,
                     $debtor->sector,
                     $debtor->total_plafon,
+                    $debtor->unit_kerja,
                     $debtor->lokasi_wilayah,
                     $debtor->status
                 ]);
@@ -356,7 +373,8 @@ class DebtorController extends Controller
 
         // Log export activity
         ActivityLog::create([
-            'description' => 'Mengekspor Data Debitur ke format CSV/Excel oleh Admin'
+            'description' => "Mengekspor Data Debitur ke format CSV/Excel oleh {$user->name}",
+            'unit_kerja' => $user->unit_kerja,
         ]);
 
         return response()->stream($callback, 200, $headers);

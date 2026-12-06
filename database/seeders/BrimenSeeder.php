@@ -9,6 +9,7 @@ use App\Models\Collateral;
 use App\Models\FileEntry;
 use App\Models\ActivityLog;
 use App\Models\Setting;
+use App\Support\WorkUnits;
 use Illuminate\Support\Facades\Hash;
 
 class BrimenSeeder extends Seeder
@@ -33,13 +34,7 @@ class BrimenSeeder extends Seeder
         Setting::set('app_name', 'BRIMEN Financial Management System', 'general');
         Setting::set('system_status', 'Normal', 'general');
         Setting::set('system_version', 'v2.4.0-STABLE', 'general');
-        Setting::set('office_branches', json_encode([
-            'Kantor Cabang Jakarta Selatan',
-            'Kantor Cabang Surabaya',
-            'Kantor Cabang Bandung',
-            'Kantor Cabang Medan',
-            'Kantor Cabang Makassar'
-        ]), 'general');
+        Setting::set('office_branches', json_encode(WorkUnits::all()), 'general');
 
         // Location settings
         Setting::set('ruang_options', json_encode(['A1', 'A2', 'A3', 'A4']), 'location');
@@ -58,6 +53,7 @@ class BrimenSeeder extends Seeder
                 'sector' => 'Sektor: Konstruksi',
                 'total_plafon' => 12500000000, // Rp 12.5 Miliar
                 'lokasi_wilayah' => 'Jakarta Selatan, DKI Jakarta',
+                'unit_kerja' => 'BRI Kantor Cabang Jakarta Selatan',
                 'status' => 'LANCAR',
             ],
             [
@@ -69,6 +65,7 @@ class BrimenSeeder extends Seeder
                 'sector' => 'Sektor: Perdagangan',
                 'total_plafon' => 4200000000, // Rp 4.2 Miliar
                 'lokasi_wilayah' => 'Surabaya, Jawa Timur',
+                'unit_kerja' => 'BRI Kantor Cabang Surabaya',
                 'status' => 'PERHATIAN',
             ],
             [
@@ -80,6 +77,7 @@ class BrimenSeeder extends Seeder
                 'sector' => 'Sektor: Properti',
                 'total_plafon' => 2150000000, // Rp 2.15 Miliar
                 'lokasi_wilayah' => 'Bandung, Jawa Barat',
+                'unit_kerja' => 'BRI Kantor Cabang Bandung Asia Afrika',
                 'status' => 'LANCAR',
             ],
             [
@@ -91,6 +89,7 @@ class BrimenSeeder extends Seeder
                 'sector' => 'Sektor: Keuangan',
                 'total_plafon' => 850000000, // Rp 850 Juta
                 'lokasi_wilayah' => 'Medan, Sumatera Utara',
+                'unit_kerja' => 'BRI Kantor Cabang Medan',
                 'status' => 'MACET',
             ],
             [
@@ -102,6 +101,7 @@ class BrimenSeeder extends Seeder
                 'sector' => 'Sektor: Perikanan',
                 'total_plafon' => 8700000000, // Rp 8.7 Miliar
                 'lokasi_wilayah' => 'Makassar, Sulawesi Selatan',
+                'unit_kerja' => 'BRI Kantor Cabang Makassar',
                 'status' => 'LANCAR',
             ]
         ];
@@ -178,7 +178,8 @@ class BrimenSeeder extends Seeder
                 'nomor_rekening' => '32019928372',
                 'cif' => 'CIF98210',
                 'periode_pelaporan' => '2023-10',
-                'branch_cabang' => 'Kantor Cabang Jakarta Selatan',
+                'branch_cabang' => 'BRI Kantor Cabang Jakarta Selatan',
+                'unit_kerja' => 'BRI Kantor Cabang Jakarta Selatan',
                 'ruang' => 'A1',
                 'lemari' => 'A',
                 'rak' => 'R-01',
@@ -196,7 +197,8 @@ class BrimenSeeder extends Seeder
                 'nomor_rekening' => '32019928373',
                 'cif' => 'CIF88123',
                 'periode_pelaporan' => '2023-10',
-                'branch_cabang' => 'Kantor Cabang Surabaya',
+                'branch_cabang' => 'BRI Kantor Cabang Surabaya',
+                'unit_kerja' => 'BRI Kantor Cabang Surabaya',
                 'ruang' => 'A1',
                 'lemari' => 'B',
                 'rak' => 'R-02',
@@ -214,7 +216,8 @@ class BrimenSeeder extends Seeder
                 'nomor_rekening' => '32019928374',
                 'cif' => 'CIF77541',
                 'periode_pelaporan' => '2023-10',
-                'branch_cabang' => 'Kantor Cabang Bandung',
+                'branch_cabang' => 'BRI Kantor Cabang Bandung Asia Afrika',
+                'unit_kerja' => 'BRI Kantor Cabang Bandung Asia Afrika',
                 'ruang' => 'A2',
                 'lemari' => 'C',
                 'rak' => 'R-01',
@@ -232,7 +235,8 @@ class BrimenSeeder extends Seeder
                 'nomor_rekening' => '32019928375',
                 'cif' => 'CIF66002',
                 'periode_pelaporan' => '2023-10',
-                'branch_cabang' => 'Kantor Cabang Medan',
+                'branch_cabang' => 'BRI Kantor Cabang Medan',
+                'unit_kerja' => 'BRI Kantor Cabang Medan',
                 'ruang' => 'A3',
                 'lemari' => 'D',
                 'rak' => 'R-03',
@@ -250,7 +254,8 @@ class BrimenSeeder extends Seeder
                 'nomor_rekening' => '32019928376',
                 'cif' => 'CIF55119',
                 'periode_pelaporan' => '2023-10',
-                'branch_cabang' => 'Kantor Cabang Makassar',
+                'branch_cabang' => 'BRI Kantor Cabang Makassar',
+                'unit_kerja' => 'BRI Kantor Cabang Makassar',
                 'ruang' => 'A4',
                 'lemari' => 'E',
                 'rak' => 'R-04',

@@ -73,6 +73,11 @@
                             <input type="text" name="name" id="name" class="search-input" value="{{ old('name', $user->name) }}" required style="width: 100%; background: #fff;">
                         </div>
 
+                        <div class="form-group">
+                            <label class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Unit / Cabang Kerja</label>
+                            <input type="text" class="search-input" value="{{ $user->unit_kerja ?? 'Semua Unit Kerja (Super Administrator)' }}" disabled style="width: 100%; background: #F1F5F9; color: #334155; font-weight: 600;">
+                        </div>
+
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div class="form-group">
                                 <label for="username" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Username</label>

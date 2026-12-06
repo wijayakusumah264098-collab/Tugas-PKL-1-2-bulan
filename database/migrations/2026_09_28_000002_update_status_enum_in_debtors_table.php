@@ -12,6 +12,13 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('debtors', function (Blueprint $table) {
+                $table->string('status', 50)->default('LANCAR')->change();
+            });
+            return;
+        }
+
         DB::statement("ALTER TABLE debtors MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'LANCAR'");
     }
 
@@ -20,6 +27,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement("ALTER TABLE debtors MODIFY COLUMN status ENUM('LANCAR', 'PERHATIAN', 'MACET') NOT NULL DEFAULT 'LANCAR'");
     }
 };

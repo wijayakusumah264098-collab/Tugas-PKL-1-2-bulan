@@ -124,13 +124,28 @@
                                 <input type="text" name="periode_pelaporan" id="periode_pelaporan" class="search-input" placeholder="e.g. Juni 2026" value="{{ old('periode_pelaporan', date('F Y')) }}" required style="width: 100%; background: #fff;">
                             </div>
                             <div class="form-group">
-                                <label for="branch_cabang" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Kantor Cabang Pengelola <span style="color: var(--danger);">*</span></label>
-                                <select name="branch_cabang" id="branch_cabang" class="search-input" required style="width: 100%; background: #fff; padding-left: 12px;">
-                                    <option value="">Pilih Kantor Cabang</option>
-                                    @foreach ($branches as $branch)
-                                        <option value="{{ $branch }}" {{ old('branch_cabang') == $branch ? 'selected' : '' }}>{{ $branch }}</option>
-                                    @endforeach
-                                </select>
+                                <label for="branch_cabang" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Unit / Kantor Cabang Pengelola <span style="color: var(--danger);">*</span></label>
+                                @if ($userUnit)
+                                    <input type="hidden" name="branch_cabang" value="{{ $userUnit }}">
+                                    <div class="search-input" style="width: 100%; background: #EFF6FF; border: 1.5px solid #93C5FD; color: #1E3A8A; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                                        <i data-lucide="building-2" style="width: 16px; height: 16px; flex-shrink: 0;"></i>
+                                        <span>{{ $userUnit }}</span>
+                                    </div>
+                                    <div style="font-size: 0.74rem; color: #0369A1; margin-top: 4px;">
+                                        Otomatis mengikuti tempat kerja Anda dan diteruskan ke Supervisor unit yang sama.
+                                    </div>
+                                @else
+                                    <select name="branch_cabang" id="branch_cabang" class="search-input" required style="width: 100%; background: #fff; padding-left: 12px;">
+                                        <option value="">Pilih Unit / Kantor Cabang</option>
+                                        @foreach ($workUnitGroups as $region => $units)
+                                            <optgroup label="{{ $region }}">
+                                                @foreach ($units as $unit)
+                                                    <option value="{{ $unit }}" {{ old('branch_cabang') == $unit ? 'selected' : '' }}>{{ $unit }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endforeach
+                                    </select>
+                                @endif
                             </div>
                         </div>
 
@@ -168,7 +183,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="lokasi_wilayah" class="form-label" style="font-weight: 600; display: block; margin-bottom: 6px;">Wilayah Kerja</label>
-                                <input type="text" name="lokasi_wilayah" id="lokasi_wilayah" class="search-input" placeholder="Ketik wilayah kerja (e.g. Jakarta Selatan)..." value="{{ old('lokasi_wilayah') }}" style="width: 100%; background: #fff;">
+                                <input type="text" name="lokasi_wilayah" id="lokasi_wilayah" class="search-input" placeholder="Ketik wilayah kerja (e.g. Subang)..." value="{{ old('lokasi_wilayah', $userUnit) }}" style="width: 100%; background: #fff;">
                             </div>
                         </div>
 

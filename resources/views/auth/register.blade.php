@@ -182,6 +182,52 @@
                             </div>
                         </div>
 
+                        <!-- Wilayah & Unit Kerja Selection -->
+                        <div style="display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 12px;">
+                            <div class="bri-form-group">
+                                <label for="region_filter" class="bri-input-label">Wilayah</label>
+                                <div class="bri-input-wrap">
+                                    <i data-lucide="map" class="bri-input-icon"></i>
+                                    <select 
+                                        id="region_filter" 
+                                        class="bri-input-field" 
+                                        style="padding-left: 44px; appearance: auto; cursor: pointer; background-color: #fff;"
+                                    >
+                                        <option value="">Semua Wilayah</option>
+                                        @foreach (array_keys($workUnitGroups) as $region)
+                                            <option value="{{ $region }}" {{ \App\Support\WorkUnits::regionOf(old('unit_kerja')) === $region ? 'selected' : '' }}>{{ $region }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="bri-form-group">
+                                <label for="unit_kerja" class="bri-input-label">Unit / Cabang Kerja <span style="color: #EF4444;">*</span></label>
+                                <div class="bri-input-wrap">
+                                    <i data-lucide="building-2" class="bri-input-icon"></i>
+                                    <select 
+                                        name="unit_kerja" 
+                                        id="unit_kerja" 
+                                        class="bri-input-field" 
+                                        required 
+                                        style="padding-left: 44px; appearance: auto; cursor: pointer; background-color: #fff;"
+                                    >
+                                        <option value="" disabled {{ old('unit_kerja') ? '' : 'selected' }}>-- Pilih Unit / Cabang --</option>
+                                        @foreach ($workUnitGroups as $region => $units)
+                                            <optgroup label="{{ $region }}" data-region="{{ $region }}">
+                                                @foreach ($units as $unit)
+                                                    <option value="{{ $unit }}" data-region="{{ $region }}" {{ old('unit_kerja') === $unit ? 'selected' : '' }}>{{ $unit }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.76rem; color: #475569; background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 8px; padding: 8px 12px; margin-top: -4px;">
+                            CS dan Supervisor pada unit kerja yang sama mengelola dan memverifikasi data debitur khusus di unit tersebut.
+                        </div>
+
                         <!-- Password & Confirm Password Grid -->
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                             <div class="bri-form-group">
@@ -263,11 +309,44 @@
         </main>
     </div>
 
-    <!-- Script: Lucide Icons -->
+    <!-- Script: Lucide Icons & Region-Unit Filter -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
+            }
+
+            const regionSelect = document.getElementById('region_filter');
+            const unitSelect = document.getElementById('unit_kerja');
+
+            if (regionSelect && unitSelect) {
+                const optgroups = Array.from(unitSelect.querySelectorAll('optgroup'));
+
+                function filterUnitsByRegion() {
+                    const selectedRegion = regionSelect.value;
+                    const currentUnit = unitSelect.value;
+                    let currentUnitVisible = false;
+
+                    optgroups.forEach(group => {
+                        const groupRegion = group.getAttribute('data-region');
+                        const show = !selectedRegion || groupRegion === selectedRegion;
+                        group.style.display = show ? '' : 'none';
+                        Array.from(group.querySelectorAll('option')).forEach(opt => {
+                            opt.disabled = !show;
+                            opt.hidden = !show;
+                            if (show && opt.value === currentUnit) {
+                                currentUnitVisible = true;
+                            }
+                        });
+                    });
+
+                    if (currentUnit && !currentUnitVisible) {
+                        unitSelect.value = '';
+                    }
+                }
+
+                regionSelect.addEventListener('change', filterUnitsByRegion);
+                filterUnitsByRegion();
             }
         });
     </script>

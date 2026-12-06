@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,6 +25,20 @@ class Collateral extends Model
         'status_verifikasi',
         'tanggal_audit',
     ];
+
+    /**
+     * Scope collaterals to the user's assigned work unit via debtor.
+     */
+    public function scopeForUser(Builder $query, ?User $user): Builder
+    {
+        if ($user && $user->hasUnitScope()) {
+            return $query->whereHas('debtor', function (Builder $q) use ($user) {
+                $q->where('unit_kerja', $user->unit_kerja);
+            });
+        }
+
+        return $query;
+    }
 
     /**
      * Get the debtor that owns this collateral.

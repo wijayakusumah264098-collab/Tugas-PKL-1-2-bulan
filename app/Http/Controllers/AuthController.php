@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use App\Models\User;
+use App\Support\WorkUnits;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -50,7 +52,8 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
-        return view('auth.register');
+        $workUnitGroups = WorkUnits::grouped();
+        return view('auth.register', compact('workUnitGroups'));
     }
 
     /**
@@ -63,6 +66,7 @@ class AuthController extends Controller
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', 'string', 'in:CS,SUPERVISOR'],
+            'unit_kerja' => ['required', 'string', Rule::in(WorkUnits::all())],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -71,12 +75,13 @@ class AuthController extends Controller
             'username' => $request->username,
             'email' => $request->email,
             'role' => $request->role,
+            'unit_kerja' => $request->unit_kerja,
             'password' => Hash::make($request->password),
         ]);
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', "Akun {$user->role} baru ({$user->name}) berhasil didaftarkan.");
+        return redirect()->route('dashboard')->with('success', "Akun {$user->role} baru ({$user->name}) untuk {$user->unit_kerja} berhasil didaftarkan.");
     }
 
     /**

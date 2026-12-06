@@ -8,7 +8,12 @@
     <div class="page-header">
         <div class="page-title-area">
             <h2>Laporan & Analisis Agunan</h2>
-            <p>Visualisasi sebaran aset agunan, trend pendaftaran, dan audit kepatuhan dokumen.</p>
+            <p>
+                Visualisasi sebaran aset agunan, trend pendaftaran, dan audit kepatuhan dokumen
+                @if (Auth::user()->unit_kerja)
+                    • <strong style="color: #00529C;">{{ Auth::user()->unit_kerja }}</strong>
+                @endif
+            </p>
         </div>
         <div class="page-actions-area">
             <button onclick="window.print();" class="btn btn-secondary">
@@ -207,7 +212,7 @@
 
 @section('scripts')
 <script>
-    document.DOMContentLoaded(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         // Outfit font and Inter typography configurations
         const brandFont = "'Outfit', sans-serif";
         const bodyFont = "'Inter', sans-serif";

@@ -8,7 +8,12 @@
     <div class="page-header">
         <div class="page-title-area">
             <h2>Data Master Debitur</h2>
-            <p>Kelola profil debitur, riwayat agunan, dan letak berkas arsip.</p>
+            <p>
+                Kelola profil debitur, riwayat agunan, dan letak berkas arsip
+                @if (Auth::user()->unit_kerja)
+                    • <strong style="color: #00529C;">{{ Auth::user()->unit_kerja }}</strong>
+                @endif
+            </p>
         </div>
         <div class="page-actions-area">
             <a href="{{ route('debtors.export') }}" class="btn btn-secondary">
@@ -1143,7 +1148,11 @@
                 mId.textContent = debtor.id;
                 mSector.textContent = debtor.sector ? debtor.sector.replace('Sektor: ', '') : '-';
                 mPlafon.textContent = 'Rp ' + Number(debtor.total_plafon).toLocaleString('id-ID');
-                mWilayah.textContent = debtor.lokasi_wilayah;
+                mWilayah.textContent = debtor.unit_kerja
+                    ? (debtor.lokasi_wilayah && debtor.lokasi_wilayah !== debtor.unit_kerja
+                        ? `${debtor.unit_kerja} (${debtor.lokasi_wilayah})`
+                        : debtor.unit_kerja)
+                    : (debtor.lokasi_wilayah || '-');
                 mKeterangan.textContent = debtor.keterangan || 'Tidak ada keterangan.';
                 
                 // 3 Pilihan Akad

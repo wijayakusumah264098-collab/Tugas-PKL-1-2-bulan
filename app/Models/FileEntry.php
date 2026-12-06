@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Concerns\ScopedByWorkUnit;
 
 class FileEntry extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, ScopedByWorkUnit;
 
     // Maps to 'files' table to avoid namespace collision with native PHP/Laravel File facade
     protected $table = 'files';
@@ -27,6 +28,7 @@ class FileEntry extends Model
         'cif',
         'periode_pelaporan',
         'branch_cabang',
+        'unit_kerja',
         'ruang',
         'lemari',
         'rak',

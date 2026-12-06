@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Concerns\ScopedByWorkUnit;
 
 class Debtor extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, ScopedByWorkUnit;
 
     // Use string primary key (e.g., DB-98210)
     protected $primaryKey = 'id';
@@ -27,6 +28,7 @@ class Debtor extends Model
         'sector',
         'total_plafon',
         'lokasi_wilayah',
+        'unit_kerja',
         'status',
         'status_dokumen',
         'foto_penerimaan_agunan',

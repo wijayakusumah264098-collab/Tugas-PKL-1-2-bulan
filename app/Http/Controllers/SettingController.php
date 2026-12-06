@@ -76,7 +76,8 @@ class SettingController extends Controller
         $user->save();
 
         ActivityLog::create([
-            'description' => "Memperbarui profil administrator: {$user->name}"
+            'description' => "Memperbarui profil administrator: {$user->name}",
+            'unit_kerja' => $user->unit_kerja,
         ]);
 
         return redirect()->route('settings')->with('success', 'Profil administrator berhasil diperbarui.');
@@ -103,7 +104,8 @@ class SettingController extends Controller
         Setting::set('office_branches', json_encode(array_values($branches)), 'general');
 
         ActivityLog::create([
-            'description' => 'Memperbarui konfigurasi sistem dan daftar kantor cabang'
+            'description' => 'Memperbarui konfigurasi sistem dan daftar kantor cabang',
+            'unit_kerja' => Auth::user()?->unit_kerja,
         ]);
 
         return redirect()->route('settings')->with('success', 'Pengaturan sistem berhasil diperbarui.');
