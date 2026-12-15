@@ -5,7 +5,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtorController;
 use App\Http\Controllers\FileController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
 
 // Authentication Routes
@@ -32,9 +31,6 @@ Route::middleware(['auth'])->group(function () {
     // File Management
     Route::get('/files/create', [FileController::class, 'create'])->name('files.create');
     Route::post('/files', [FileController::class, 'store'])->name('files.store');
-
-    // Collateral Reports
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports');
 
     // Settings
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');

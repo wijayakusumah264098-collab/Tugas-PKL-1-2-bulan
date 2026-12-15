@@ -119,12 +119,14 @@ class WorkUnitIsolationTest extends TestCase
             'has_physical_file' => '1',
         ])->assertRedirect(route('debtors.index'));
 
-        // Supervisor Karanganyar sees ONLY Karanganyar data across Dashboard, Debtors, and Reports
+        // Supervisor Karanganyar sees ONLY Karanganyar data across Dashboard and Debtors
         $this->actingAs($spvKaranganyar)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Debitur Karanganyar Satu')
-            ->assertDontSee('Debitur Kota Subang Dua');
+            ->assertDontSee('Debitur Kota Subang Dua')
+            ->assertDontSee('Laporan Agunan')
+            ->assertDontSee('data-lucide="bell"', false);
 
         $this->actingAs($spvKaranganyar)
             ->get(route('debtors.index'))
@@ -132,11 +134,14 @@ class WorkUnitIsolationTest extends TestCase
             ->assertSee('Debitur Karanganyar Satu')
             ->assertDontSee('Debitur Kota Subang Dua');
 
-        $this->actingAs($spvKaranganyar)
-            ->get(route('reports'))
+        $this->actingAs($csKaranganyar)
+            ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Debitur Karanganyar Satu')
-            ->assertDontSee('Debitur Kota Subang Dua');
+            ->assertDontSee('data-lucide="bell"', false);
+
+        $this->actingAs($spvKaranganyar)
+            ->get('/reports')
+            ->assertNotFound();
 
         // Supervisor Kota Subang sees ONLY Kota Subang data
         $this->actingAs($spvKotaSubang)

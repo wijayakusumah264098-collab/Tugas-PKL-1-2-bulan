@@ -45,11 +45,6 @@
                             <i data-lucide="users"></i> Data Nasabah
                         </a>
                     </li>
-                    <li class="menu-item {{ Route::is('reports') ? 'active' : '' }}">
-                        <a href="{{ route('reports') }}">
-                            <i data-lucide="file-text"></i> Laporan Agunan
-                        </a>
-                    </li>
                     <li class="menu-item {{ Route::is('settings') ? 'active' : '' }}">
                         <a href="{{ route('settings') }}">
                             <i data-lucide="settings"></i> Pengaturan
@@ -111,11 +106,6 @@
                 </div>
                 
                 <div class="header-tools">
-                    <div class="tool-icon">
-                        <i data-lucide="bell"></i>
-                        <span class="notification-badge"></span>
-                    </div>
-                    
                     <div class="tool-icon" onclick="window.location.reload();">
                         <i data-lucide="rotate-cw"></i>
                     </div>
